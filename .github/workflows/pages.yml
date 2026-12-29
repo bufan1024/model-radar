@@ -1,11 +1,10 @@
 name: Update and publish Reset Radar
+run-name: ${{ github.actor == 'github-actions[bot]' && 'Timed feed update' || 'Publish Reset Radar' }}
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
-  schedule:
-    - cron: '9-59/10 * * * *'
 
 permissions:
   contents: read

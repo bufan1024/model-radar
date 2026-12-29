@@ -1,0 +1,45 @@
+name: Reset Radar refresh timer
+
+on:
+  workflow_dispatch:
+  # Restart a stopped timer if GitHub's regular scheduler is available.
+  schedule:
+    - cron: '17 * * * *'
+
+# Only one timer can be running. A pending restart and the next tick coalesce.
+concurrency:
+  group: reset-radar-timer
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  tick:
+    if: github.ref == 'refs/heads/main' && !github.event.repository.private && vars.RESET_RADAR_TIMER == 'enabled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    environment:
+      name: reset-radar-timer
+      deployment: false
+    permissions:
+      actions: write
+    steps:
+      # The environment waits 10 minutes before assigning a runner. Never start
+      # another run if the timer is absent or bypassed, including on a fork.
+      - name: Verify elapsed time, rearm timer and publish fresh data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY/actions"
+          created=$(gh api "$api/runs/$GITHUB_RUN_ID" --jq '.created_at')
+          elapsed=$(( $(date -u +%s) - $(date -u -d "$created" +%s) ))
+          echo "Timer started at $created and waited ${elapsed}s"
+          if (( elapsed < 600 )); then
+            echo "::error::Set a 10-minute wait timer on the reset-radar-timer environment before restarting."
+            exit 1
+          fi
+          # Re-arm first so a feed or Pages failure cannot stop the next tick.
+          gh api --method POST "$api/workflows/timer.yml/dispatches" -f ref=main
+          gh api --method POST "$api/workflows/pages.yml/dispatches" -f ref=main
