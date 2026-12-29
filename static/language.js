@@ -1,3 +1,7 @@
+function brandName(english) {
+  return english ? 'Model Radar' : '模型雷达'
+}
+
 // A link can specify a language for this page. Only the switch saves a preference.
 function preferredLanguage() {
   const linked = new URLSearchParams(location.search).get('lang')

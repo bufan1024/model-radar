@@ -133,7 +133,7 @@ function shareModel(provider, activity) {
     ...rows.map(([k, v]) => k + t('：', ' · ') + v),
     note,
     t('来源 ', 'Source · ') + sources + '  ' + source.url,
-    t('重置了没 · 更新于 ', 'Reset Radar · Updated ') + checked,
+    brandName(english) + t(' · 更新于 ', ' · Updated ') + checked,
   ].join('\n')
   return {
     provider,
@@ -179,7 +179,7 @@ function overviewModel(now) {
     'Public extra resets only. Your account may update later.',
   )
   const text = [
-    t('重置了没 · ', 'Reset Radar · ') + name + t('（', ' (') + zone + t('）', ')'),
+    brandName(english) + ' · ' + name + t('（', ' (') + zone + t('）', ')'),
     ...rows.map(
       (r) =>
         r.name +
@@ -461,7 +461,7 @@ async function makeShareImage(m) {
   block(0, base - 87, 540, 237, fade)
   g.restore()
   g.drawImage(mark, 32, 28, 31, 31)
-  label(t('重置了没', 'Reset Radar'), 71, 51, 21, white, 700)
+  label(brandName(english), 71, 51, 21, white, 700)
   if (m.zone) label(m.zone, 504, 50, 15, gray, 500, 185, 'right')
   if (m.model) {
     drawModelCard(m, g, label, block, caption, font)
@@ -534,7 +534,7 @@ async function showShareCard(m) {
     const blob = await makeShareImage(m)
     const file = new File(
       [blob],
-      t('重置了没-', 'Reset-Radar-') + (m.filename || m.provider + '-' + format(Date.now())) + '.png',
+      brandName(english).replaceAll(' ', '-') + '-' + (m.filename || m.provider + '-' + format(Date.now())) + '.png',
       {
         type: blob.type,
       },
@@ -557,7 +557,7 @@ async function showShareCard(m) {
       send.onclick = async () => {
         try {
           if (native)
-            await navigator.share({ title: t('重置了没', 'Reset Radar') + ' · ' + m.name, files: [file] })
+            await navigator.share({ title: brandName(english) + ' · ' + m.name, files: [file] })
           else {
             await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
             message(t('图片已复制', 'Image copied'))

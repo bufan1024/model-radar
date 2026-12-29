@@ -23,4 +23,4 @@ https://science.nasa.gov/earth/faq/
 https://www.nasa.gov/nasa-brand-center/images-and-media/
 
 sky.webp and sky-portrait.webp
-Procedural star fields created for Reset Radar, separate from the NASA imagery.
+Procedural star fields created for Model Radar, separate from the NASA imagery.

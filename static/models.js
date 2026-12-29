@@ -324,7 +324,7 @@ const modelUpdates = (() => {
       ...fields.map(([label, value]) => label + ' · ' + value),
       note,
       ...refs.map(([label, url]) => label + '  ' + url),
-      t('重置了没 · 更新于 ', 'Reset Radar · Updated ') + checked,
+      brandName(english) + t(' · 更新于 ', ' · Updated ') + checked,
     ].join('\n')
     const fileKey = m.id.replace(/[^a-z0-9._-]+/gi, '-')
     return showShareCard({
@@ -428,7 +428,7 @@ const modelUpdates = (() => {
     dashboard.searchParams.set('lang', english ? 'en' : 'zh')
     dashboard.hash = 'models'
     const text = [
-      t('重置了没 · ', 'Reset Radar · ') + name + ' · ' + checked,
+      brandName(english) + ' · ' + name + ' · ' + checked,
       ...sections.flatMap(({ title, summary, rows, empty }) => [
         '',
         title + ' · ' + summary,

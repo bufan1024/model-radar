@@ -1,4 +1,4 @@
-<h1 align="center">Reset Radar · 重置了没</h1>
+<h1 align="center">Model Radar · 模型雷达</h1>
 
 <p align="center"><a href="README.md">简体中文</a> · <strong>English</strong></p>
 
@@ -12,17 +12,17 @@
   <a href="https://github.com/bufan1024/reset-radar/actions/workflows/pages.yml">Sync history</a>
 </p>
 
-[![Reset Radar showing the last and next resets for nine AI products, an event countdown, and activity over the last 30 days](docs/images/dashboard-en.png)](https://bufan1024.github.io/reset-radar/?lang=en)
+[![Model Radar showing the last and next resets for nine AI products, an event countdown, and activity over the last 30 days](docs/images/dashboard-en.png)](https://bufan1024.github.io/reset-radar/?lang=en)
 
-**When is the next Codex reset?** In the screenshot, Codex has announced a reset but hasn't specified a time (**Time TBD**). The **2d** countdown shows how long you have left to use a Codex Business reset card. Check the [live dashboard](https://bufan1024.github.io/reset-radar/?lang=en) for the latest updates.
+**When is the next Codex reset?** In the screenshot, Codex has announced a reset but hasn't specified a time (**Time TBD**). The countdown on the right shows how long you have left to use a Codex Business reset card. Check the [live dashboard](https://bufan1024.github.io/reset-radar/?lang=en) for the latest updates.
 
 ## Find a reset
 
 - **Check the history.** Select a product name to see its past resets. Products with an upcoming reset appear first. Within each group, the most recent reset appears at the top.
-- **Verify a report.** Select a time or announcement to see the source and who qualifies. Reset Radar only tracks public reports. It has no access to your account, and your quota may update later.
+- **Verify a report.** Select a time or announcement to see the source and who qualifies. Model Radar only tracks public reports. It has no access to your account, and your quota may update later.
 - **Follow a countdown.** The dashboard cycles through upcoming events. Hover over an event to show its countdown and pause the rotation. Move away to resume, or select the event for details.
 
-Reset Radar covers Codex, Claude, Antigravity, MiniMax, Grok, Kimi, Muse Code, Qwen, and GLM.
+Model Radar covers Codex, Claude, Antigravity, MiniMax, Grok, Kimi, Muse Code, Qwen, and GLM.
 
 Times follow your device's time zone by default. Choose Beijing time, Pacific time, or UTC in the top-right menu to save a preference. Select **Local** to follow your device again. Event times reflect daylight saving rules on the date of each event.
 
@@ -83,10 +83,10 @@ If a source fails, the dashboard flags it and displays its last successful resul
 <details>
 <summary><strong>Where does the data come from, and what counts as a reset?</strong></summary>
 
-- Reset Radar checks up to 100 recent records from each of [GPT Resets](https://gpt-resets.com/), [Claude Code Resets](https://claude-reset.com/), [Gemini Resets](https://gemini-resets.com/), [Kimi Resets](https://kimi-resets.com/), [Qwen Resets](https://qwen-resets.com/), [GLM Resets](https://glm-resets.com/), [Grok Resets](https://grok.si-resets.com/), and [Muse Code Resets](https://musecode-resets.com/). [SI Resets](https://si-resets.com/) provides scheduled resets. These sources license their data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Reset Radar filters, categorizes, and summarizes the reports and converts timestamps to your selected time zone.
+- Model Radar checks up to 100 recent records from each of [GPT Resets](https://gpt-resets.com/), [Claude Code Resets](https://claude-reset.com/), [Gemini Resets](https://gemini-resets.com/), [Kimi Resets](https://kimi-resets.com/), [Qwen Resets](https://qwen-resets.com/), [GLM Resets](https://glm-resets.com/), [Grok Resets](https://grok.si-resets.com/), and [Muse Code Resets](https://musecode-resets.com/). [SI Resets](https://si-resets.com/) provides scheduled resets. These sources license their data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Model Radar filters, categorizes, and summarizes the reports and converts timestamps to your selected time zone.
 - [ResetNow RSS](https://resetnow.ai/feed.xml) adds recent reports and announcements. The fetcher updates items by GUID and keeps up to 180 days of collected RSS history. It also checks [MiniMax's official documentation](https://platform.minimax.cn/docs/m-plan/off-peak-offer.md) for off-peak offers. It does not call the X API.
 - Only direct quota resets count toward **Last reset**. Bonus credits, reset cards, and temporary boosts appear in the activity feed. Eligible RSS announcements without an exact reset time appear for up to 36 hours. If the source gives only a date, the dashboard keeps that date across time zones and leaves the time blank.
-- For each RSS report, Reset Radar looks for the closest unmatched API report about the same product and event type within six hours. Some duplicates or incorrect matches may remain. The activity count includes announcements and expiration reminders, so it can differ from the number of resets.
+- For each RSS report, Model Radar looks for the closest unmatched API report about the same product and event type within six hours. Some duplicates or incorrect matches may remain. The activity count includes announcements and expiration reminders, so it can differ from the number of resets.
 
 </details>
 

@@ -112,7 +112,7 @@ for (const [attr, property] of Object.entries({
 }
 function applyLanguage() {
   document.documentElement.lang = t('zh-CN', 'en')
-  document.title = t('重置了没 · AI 额度动态', 'Reset Radar · AI quota updates')
+  document.title = brandName(english) + t(' · AI 额度动态', ' · AI quota updates')
   const lang = $('#language')
   lang.textContent = t('EN', '中文')
   lang.lang = t('en', 'zh-CN')
@@ -123,7 +123,7 @@ function applyLanguage() {
   if (back) {
     const id = previewLogo.toUpperCase()
     $('.brand').title = t('返回标志方案', 'Back to logo options')
-    document.title = id + ' · ' + t('重置了没', 'Reset Radar')
+    document.title = id + ' · ' + brandName(english)
     back.textContent = t('← 方案 ', '← Option ') + id
   }
   kinds = {
@@ -822,7 +822,7 @@ function sourcePage() {
       <span>${s.updated ? t('上次成功 ', 'Last sync ') + stamp(s.updated) : t('暂无缓存', 'No cached data')}</span></div></div>`,
       )
       .join('')}</div>
-    <p class="info">${t(`SI Resets 及各产品的 Resets 数据源采用 ${license} 许可。本站对公开数据做了归类、摘要和时区换算，未接入个人账户。供应商图标来自 ${brands}。`, `Data from SI Resets and individual Resets feeds is licensed under ${license}. Reset Radar categorizes public announcements, summarizes them and converts times without accessing personal accounts. Product icons are from ${brands}.`)}</p>`
+    <p class="info">${t(`SI Resets 及各产品的 Resets 数据源采用 ${license} 许可。本站对公开数据做了归类、摘要和时区换算，未接入个人账户。供应商图标来自 ${brands}。`, `Data from SI Resets and individual Resets feeds is licensed under ${license}. Model Radar categorizes public announcements, summarizes them and converts times without accessing personal accounts. Product icons are from ${brands}.`)}</p>`
 }
 function detail(e) {
   $('#detail').ariaLabel = t('活动详情', 'Event details')
@@ -900,8 +900,8 @@ function render() {
   const tab = view()
   if (!$('.variant-return')) {
     document.title = tab === 'models'
-      ? t('重置了没 · 模型动态', 'Reset Radar · Model updates')
-      : t('重置了没 · AI 额度动态', 'Reset Radar · AI quota updates')
+      ? brandName(english) + t(' · 模型动态', ' · Model updates')
+      : brandName(english) + t(' · AI 额度动态', ' · AI quota updates')
   }
   $$('nav a').forEach((a) => {
     const current = a.hash === '#' + tab

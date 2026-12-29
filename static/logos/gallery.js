@@ -3,7 +3,7 @@ const toggle = document.getElementById('language')
 
 function render(language) {
   const en = language === 'en'
-  const brand = en ? 'Reset Radar' : '重置了没'
+  const brand = brandName(en)
   const title = en ? 'Logo gallery' : '标志方案'
   const labels = en
     ? ['Rewind', 'Radar', 'Double R', 'Orbit', 'Dial', 'Hourglass']

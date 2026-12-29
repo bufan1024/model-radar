@@ -1,5 +1,5 @@
-name: Update and publish Reset Radar
-run-name: ${{ github.actor == 'github-actions[bot]' && 'Timed feed update' || 'Publish Reset Radar' }}
+name: Update and publish Model Radar
+run-name: ${{ github.actor == 'github-actions[bot]' && 'Timed feed update' || 'Publish Model Radar' }}
 
 on:
   push:

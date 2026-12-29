@@ -133,5 +133,5 @@ if __name__ == "__main__":
     store = Store()
     store.refresh()
     Thread(target=store.loop, daemon=True).start()
-    print(f"重置了没 → http://127.0.0.1:{port}", flush=True)
+    print(f"模型雷达 → http://127.0.0.1:{port}", flush=True)
     server.serve_forever()

@@ -1,4 +1,4 @@
-name: Reset Radar refresh timer
+name: Model Radar refresh timer
 
 on:
   workflow_dispatch:

@@ -1,4 +1,4 @@
-<h1 align="center">重置了没 · Reset Radar</h1>
+<h1 align="center">模型雷达 · Model Radar</h1>
 
 <p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
 
@@ -12,9 +12,9 @@
   <a href="https://github.com/bufan1024/reset-radar/actions/workflows/pages.yml">同步记录</a>
 </p>
 
-[![重置了没首页，左侧对比九款产品的重置时间，右侧展示活动倒计时和近 30 天动态](docs/images/dashboard.png)](https://bufan1024.github.io/reset-radar/?lang=zh)
+[![模型雷达首页，左侧对比九款产品的重置时间，右侧展示活动倒计时和近 30 天动态](docs/images/dashboard.png)](https://bufan1024.github.io/reset-radar/?lang=zh)
 
-**上图中，Codex 下次什么时候重置？** 左侧「已预告」表示已有重置计划，具体时间还没公布。右侧的「2 天」是 Business 重置卡的剩余有效期。截图仅作示例，最新状态请看[线上看板](https://bufan1024.github.io/reset-radar/?lang=zh)。
+**上图中，Codex 下次什么时候重置？** 左侧「已预告」表示已有重置计划，具体时间还没公布。右侧倒计时显示 Business 重置卡的剩余有效期。截图仅作示例，最新状态请看[线上看板](https://bufan1024.github.io/reset-radar/?lang=zh)。
 
 ## 查看重置记录与预告
 
