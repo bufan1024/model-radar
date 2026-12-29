@@ -25,12 +25,14 @@ function render(language) {
   choices.innerHTML = labels
     .map((name, index) => {
       const id = 'abcdef'[index]
-      const url = '/logos/' + id + '.svg'
+      const url = './logos/' + id + '.svg'
       const label = `${id.toUpperCase()} · ${name}`
       const preview = en ? `Preview ${label} on the dashboard` : `在看板上预览 ${label}`
       const download = en ? `Download ${name} SVG` : `下载 ${name} SVG`
-      return `<article style="--shape:url('${url}')">
-        <a class="pick" href="/?logo=${id}" aria-label="${preview}">
+      // Resolve against logos.html before the mask is used in logos/gallery.css.
+      const shape = new URL(url, document.baseURI).href
+      return `<article style="--shape:url('${shape}')">
+        <a class="pick" href="./?logo=${id}" aria-label="${preview}">
           <div class="cap"><span class="letter">${id.toUpperCase()}</span>${name}</div>
           <i class="large glyph" aria-hidden="true"></i>
           <div class="sizes">

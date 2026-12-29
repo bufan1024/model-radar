@@ -7,7 +7,7 @@ const TAU = Math.PI * 2
 
 async function texture(name) {
   const image = new Image()
-  image.src = '/earth/' + name + '.jpg'
+  image.src = './earth/' + name + '.jpg'
   await image.decode()
   const source = document.createElement('canvas')
   const w = (source.width = 3600)

@@ -38,10 +38,11 @@ def update(feed, previous):
 
 
 class Store:
-    def __init__(self):
+    def __init__(self, cache=None):
         self.lock = Lock()
+        self.cache = cache if cache is not None else CACHE
         try:
-            self.state = json.loads(CACHE.read_text())
+            self.state = json.loads(self.cache.read_text())
         except (OSError, ValueError):
             self.state = {}
 
@@ -60,10 +61,10 @@ class Store:
                 tasks = {f: pool.submit(update, f, previous.get(f, {})) for f in FEEDS}
                 snapshots = {f: task.result() for f, task in tasks.items()}
             self.state = dict(checked=now().isoformat(), snapshots=snapshots)
-            CACHE.parent.mkdir(exist_ok=True)
-            temp = CACHE.with_suffix(".tmp")
+            self.cache.parent.mkdir(parents=True, exist_ok=True)
+            temp = self.cache.with_suffix(".tmp")
             temp.write_text(json.dumps(self.state, ensure_ascii=False))
-            temp.replace(CACHE)
+            temp.replace(self.cache)
             print(self.state["checked"], {k: len(v["items"]) for k, v in snapshots.items()}, flush=True)
             return True
 
@@ -104,7 +105,7 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(content)
 
     def do_GET(self):
-        if urlsplit(self.path).path == "/api/events":
+        if urlsplit(self.path).path in ("/api/events", "/api/events.json"):
             self.send_events()
         else:
             super().do_GET()

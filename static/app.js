@@ -6,13 +6,13 @@ const t = (zh, en) => (english ? en : zh)
 // A design review URL never changes the default mark or stores a preference.
 const previewLogo = new URLSearchParams(location.search).get('logo')
 if (/^[a-f]$/.test(previewLogo)) {
-  const src = '/logos/' + previewLogo + '.svg'
+  const src = './logos/' + previewLogo + '.svg'
   $('.brand img').src = src
   $('link[rel="icon"]').href = src
-  $('.brand').href = '/logos.html'
+  $('.brand').href = './logos.html'
   const back = document.createElement('a')
   back.className = 'variant-return'
-  back.href = '/logos.html'
+  back.href = './logos.html'
   $('.tools').prepend(back)
 }
 let names = {}
@@ -56,7 +56,7 @@ const esc = (value) =>
   )
 const link = (url, label) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`
 const iconFormats = { claude: 'svg', glm: 'svg', grok: 'svg', musecode: 'ico' }
-const logo = (id) => `<img class="logo ${id}" src="/icons/official/${id}.${iconFormats[id] || 'png'}" alt="">`
+const logo = (id) => `<img class="logo ${id}" src="./icons/official/${id}.${iconFormats[id] || 'png'}" alt="">`
 const badge = (kind) =>
   `<span class="tag ${kind === 'card' ? 'ticket' : kind}">${icon(kind)}${kinds[kind]}</span>`
 const options = (all, labels) =>
@@ -231,18 +231,21 @@ function filtered() {
 }
 function header() {
   const errors = data.sources.filter((s) => s.error)
-  $('#health').classList.toggle('warn', !!errors.length)
+  const delayed = Date.now() - Date.parse(data.checked) > 3 * data.interval * 1000
+  $('#health').classList.toggle('warn', delayed || !!errors.length)
   $('#health').textContent =
     t('上次同步 ', 'Synced ') +
     (format(data.checked) === format(Date.now()) ? format(data.checked, 'long') : stamp(data.checked))
-  $('#notice').hidden = !errors.length
+  $('#notice').hidden = !errors.length && !delayed
   $('#notice').innerHTML = errors.length
     ? esc(errors.map((s) => sourceName(s.id)).join(t('、', ', '))) +
       t(
         ' 同步失败，部分数据可能缺失或过期。<a href="#sources">查看详情</a>',
         ' failed to sync. Some data may be missing or out of date. <a href="#sources">View details</a>',
       )
-    : ''
+    : delayed
+      ? t('数据更新延迟，正在显示上次同步结果。', 'Updates are delayed. Showing the last available data.')
+      : ''
   $('#credit').innerHTML = data.sources
     .filter((s) => s.id !== 'minimax')
     .map((s) => link(s.url, esc(s.name)))
@@ -766,8 +769,11 @@ function sourcePage() {
   }
   const minutes = data.interval / 60
   const license = link('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')
-  const brands = link('/icons/NOTICE.txt', t('各家官方应用或网站', 'official apps and websites'))
-  return `<div class="info">${t(`每 ${minutes} 分钟自动同步。各来源的记录可能重叠，首页已合并相近的同类消息。所有时间均为消息记录时间，实际到账时间以产品为准。`, `Updated every ${minutes} minutes. Similar reports are grouped together. Times reflect public reports. Check your account for actual availability.`)}</div>
+  const brands = link('./icons/NOTICE.txt', t('各家官方应用或网站', 'official apps and websites'))
+  const cadence = data.readOnly
+    ? t(`计划每 ${minutes} 分钟同步一次，实际时间可能延迟。刷新可查看最新发布的数据。`, `Scheduled every ${minutes} minutes. Delays are possible. Refresh to see the latest published data.`)
+    : t(`每 ${minutes} 分钟自动同步。`, `Updated every ${minutes} minutes.`)
+  return `<div class="info">${cadence} ${t('各来源的记录可能重叠，首页已合并相近的同类消息。所有时间均为消息记录时间，实际到账时间以产品为准。', 'Similar reports are grouped together. Times reflect public reports. Check your account for actual availability.')}</div>
     <div class="sourcelist">${data.sources
       .map(
         (s) => `<div class="source-row">
@@ -882,10 +888,9 @@ async function load(refresh = false) {
   busy = true
   $('#refresh').disabled = true
   try {
-    const res = await fetch(
-      refresh ? '/api/refresh' : '/api/events',
-      refresh ? { method: 'POST', headers: { 'X-Refresh': '1' } } : {},
-    )
+    const res = refresh && data && !data.readOnly
+      ? await fetch('./api/refresh', { method: 'POST', headers: { 'X-Refresh': '1' } })
+      : await fetch('./api/events.json', { cache: 'no-cache' })
     if (!res.ok) throw Error(res.status)
     const next = await res.json()
     if (next.checked !== data?.checked) {
@@ -900,7 +905,9 @@ async function load(refresh = false) {
       header()
       if (view() === 'home') cards()
     }
-    if (refresh)
+    if (refresh && next.readOnly) {
+      notify(t('已加载最新发布的数据', 'Loaded the latest published data'))
+    } else if (refresh) {
       notify(
         !next.refreshed
           ? t(
@@ -911,11 +918,12 @@ async function load(refresh = false) {
             ? t('部分来源同步失败', 'Some sources failed to sync')
             : t('同步完成', 'Updated'),
       )
+    }
   } catch (err) {
     $('#notice').hidden = false
     $('#notice').textContent = t(
-      '无法连接本地服务，请确认服务已启动。',
-      'Cannot connect. Make sure the local server is running.',
+      '暂时无法获取最新数据，请稍后刷新。',
+      'Could not load the latest data. Try refreshing in a moment.',
     )
     if (!data)
       $('#content').innerHTML =

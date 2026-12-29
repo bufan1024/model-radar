@@ -11,13 +11,13 @@ body::before {
   pointer-events: none;
   background:
     linear-gradient(180deg, #03060c55, #06090f18 14%, #06090f82 72%),
-    url('/earth/sky.webp') center top / cover no-repeat;
+    url('./earth/sky.webp') center top / cover no-repeat;
 }
 @media (max-aspect-ratio: 9/10) {
   body::before {
     background-image:
       linear-gradient(180deg, #03060c40, #06090f28 14%, #06090f99 68%),
-      url('/earth/sky-portrait.webp');
+      url('./earth/sky-portrait.webp');
   }
 }
 
