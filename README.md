@@ -1,31 +1,83 @@
-# 重置了没（Reset Radar）
+<h1 align="center">重置了没 · Reset Radar</h1>
 
-[打开在线看板](https://bufan1024.github.io/reset-radar/) · [查看同步记录](https://github.com/bufan1024/reset-radar/actions/workflows/pages.yml)
+<p align="center">对比 9 款 AI 产品的上次额度重置和下次预告，查看限时加量、赠送额度与重置卡到期时间。</p>
 
-中英文看板，汇总 Codex、Claude、Antigravity、MiniMax 等九家产品公开的临时额度重置、赠送和翻倍活动。可以对比上次重置和下次预告，在日历里查看活动，或把总览和单个产品的重置时间生成分享卡片。看板不读取个人账户的剩余额度。
+<p align="center">
+  <a href="https://bufan1024.github.io/reset-radar/"><strong>打开看板</strong></a> ·
+  <a href="https://bufan1024.github.io/reset-radar/#calendar">活动日历</a> ·
+  <a href="https://bufan1024.github.io/reset-radar/#sources">数据来源</a> ·
+  <a href="https://github.com/bufan1024/reset-radar/actions/workflows/pages.yml">同步记录</a>
+</p>
 
-## 在线更新
+[![重置了没首页，左侧对比九款产品的重置时间，右侧展示活动倒计时和近 30 天动态](docs/images/dashboard.png)](https://bufan1024.github.io/reset-radar/)
 
-[GitHub Actions](.github/workflows/pages.yml) 计划每 10 分钟抓取一次。推送到 `main` 或手动运行工作流也会触发发布。GitHub Pages 只提供静态文件，页面每分钟检查已发布的 [JSON](https://bufan1024.github.io/reset-radar/api/events.json)。点击刷新会立即检查新版本。
+**上图中，Codex 下次什么时候重置？** 左侧「已预告」表示已有重置计划，具体时间还没公布。右侧的「2 天」是 Business 重置卡的剩余有效期。截图仅作示例，最新状态请看[线上看板](https://bufan1024.github.io/reset-radar/)。
 
-抓取器从 Actions 缓存恢复各来源的上次成功结果和 RSS 历史。缓存被清理后，历史从上游当时仍提供的记录重新积累。单个来源失败时显示错误并沿用其缓存，全部失败或没有可用动态时保留上次发布的站点。超过 30 分钟未同步，页面会提示延迟。
+## 查看重置记录与预告
 
-[GitHub 定时任务](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) 在高峰期可能延迟或跳过。公开仓库连续 60 天无活动时，GitHub 会停用定时任务，可在 Actions 里选择此工作流并点击 **Enable workflow** 恢复。
+- **查历史**　点击产品名，查看该产品的重置记录。首页将有预告的产品排在前面，再按上次重置时间从近到远排列。
+- **核对来源**　点击时间或预告，查看原始消息和适用范围。看板只追踪公开消息，不读取个人账户。实际到账时间以账户为准。
+- **看倒计时**　活动会自动轮播。鼠标悬停在某项活动上即可切换并暂停，移开后继续轮播。点击活动可查看详情。
+
+支持 Codex、Claude、Antigravity、MiniMax、Grok、Kimi、Muse Code、Qwen 和 GLM。界面可切换中文或英文，时间可切换为北京时间、太平洋时间或 UTC。
+
+## 按日期回看，生成分享卡片
+
+<p align="center">
+  <a href="https://bufan1024.github.io/reset-radar/#calendar"><img src="docs/images/calendar.png" width="49%" alt="活动日历按消息日期展示产品图标，支持搜索和筛选"></a>
+  <a href="docs/images/share-card.png"><img src="docs/images/share-card.png" width="49%" alt="MiniMax 闲时双倍额度分享卡片，包含优惠时段、适用套餐和来源二维码"></a>
+</p>
+
+- **活动日历**　点击有产品图标的日期，查看当天的消息。也可以从首页「近 30 天动态」的柱状图直接跳到某一天。日历按消息日期归档，不含每日循环活动。
+- **分享卡片**　点击「分享总览」、产品行的「分享」或详情里的「分享这条动态」，即可复制文案或保存 1080 × 1350 的 PNG。单个产品和单条动态的卡片附有来源二维码。
 
 ## 本地运行
 
-在这个目录执行 `python3 server.py`，打开 [本地看板](http://127.0.0.1:8765/)。依赖 Python 3.9+、系统时区库和 curl。按 Ctrl+C 停止，端口可通过 `python3 server.py 8766` 指定。
+需要 Python 3.9 或更高版本、系统时区数据库和 `curl`。无需 API 密钥，也无需安装第三方 Python 包。
 
-运行离线测试可执行 `python3 -m unittest -v`。
+```sh
+git clone https://github.com/bufan1024/reset-radar.git
+cd reset-radar
+python3 server.py
+```
 
-## 数据来源与展示规则
+打开 [http://127.0.0.1:8765/](http://127.0.0.1:8765/)。如需更换端口，使用 `python3 server.py 8766`。按 `Ctrl+C` 停止服务。
 
-- 本地版仅监听本机，每 10 分钟同步。手动刷新最短间隔 90 秒。上次成功结果保存在 `.cache/events.json`，来源异常时会标记缓存。
-- 从 [GPT Resets](https://gpt-resets.com/)、[Claude Code Resets](https://claude-reset.com/)、[Gemini Resets](https://gemini-resets.com/)、[Kimi Resets](https://kimi-resets.com/)、[Qwen Resets](https://qwen-resets.com/)、[GLM Resets](https://glm-resets.com/)、[Grok Resets](https://grok.si-resets.com/) 和 [Muse Code Resets](https://musecode-resets.com/) 的公开 JSON 中读取每家最近 100 条候选记录，筛选公布的活动、做中文归类和时区换算。数据许可为 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
-- [ResetNow RSS](https://resetnow.ai/feed.xml) 补充各产品的近期消息和重置预告，按 GUID 更新，保留本机收录的近 180 天消息。MiniMax 闲时时段还会核对[官方文档检索](https://platform.minimax.cn/docs/.well-known/search?q=闲时时段)。不需要密钥，不请求 X，原帖链接仅在点击后打开。
-- 首页比较九家产品的上次直接重置消息和下次预告。明确的未来计划来自 [SI Resets](https://si-resets.com/)（CC BY 4.0），仅接收已排期的直接重置。未给出具体时间的 RSS 预告若符合筛选条件，会在发布后最多 36 小时内显示“时间待公布”。礼品、重置卡和翻倍活动不计入重置表。
-- 消息日期不等于实际到账日期。只有日期的原始公告不会被补上时分或跨时区换日。对同产品、同类、相差 6 小时以内的 API 和 RSS 记录按时间相近程度一对一合并，可能误合并或漏掉消息。活动总数包含预告和到期提醒，不能作为重置次数。
+| 命令 | 用途 |
+| --- | --- |
+| `python3 -m unittest -v` | 运行离线测试 |
+| `python3 build_site.py` | 抓取公开数据，在 `.cache/site/` 生成可独立托管的静态网站 |
 
-## 素材来源
+## 数据与更新
 
-仓库内附[产品图标来源](static/icons/NOTICE.txt)、[地球与星空素材说明](static/earth/NOTICE.txt)、[字体许可](static/fonts/)和[二维码生成库许可](static/vendor/qrcodegen.js)。
+[线上数据 JSON](https://bufan1024.github.io/reset-radar/api/events.json) · [发布工作流](.github/workflows/pages.yml) · [抓取与合并逻辑](feeds.py)
+
+| 版本 | 自动更新 | 点击刷新 |
+| --- | --- | --- |
+| 在线版 | GitHub Actions 计划每 10 分钟抓取一次。页面在前台时每分钟检查新版本 | 立即读取 GitHub Pages 最新发布的数据 |
+| 本地版 | 服务每 10 分钟抓取一次，结果保存在 `.cache/events.json` | 请求重新抓取，两次同步至少间隔 90 秒 |
+
+单个来源失败时，看板会标明异常并尽量保留该来源上次成功的数据。全部抓取失败或没有可用动态时，在线版保留上次发布的网站。超过 30 分钟未同步时，页面会提示延迟。
+
+<details>
+<summary><strong>数据从哪里来？哪些消息计入重置？</strong></summary>
+
+- [GPT Resets](https://gpt-resets.com/)、[Claude Code Resets](https://claude-reset.com/)、[Gemini Resets](https://gemini-resets.com/)、[Kimi Resets](https://kimi-resets.com/)、[Qwen Resets](https://qwen-resets.com/)、[GLM Resets](https://glm-resets.com/)、[Grok Resets](https://grok.si-resets.com/) 和 [Muse Code Resets](https://musecode-resets.com/) 提供各产品最近 100 条候选记录。[SI Resets](https://si-resets.com/) 提供已排期的重置预告。这些来源的数据采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可，看板对其做了筛选、归类、摘要和时区换算。
+- [ResetNow RSS](https://resetnow.ai/feed.xml) 补充近期消息和预告。抓取器按 GUID 更新，保留近 180 天已收录的消息。MiniMax 闲时活动另行核对[官方文档](https://platform.minimax.cn/docs/m-plan/off-peak-offer.md)。抓取过程不调用 X API。
+- 重置表只统计直接重置。赠送、重置卡和限时加量会出现在动态里。没有具体时刻的 RSS 预告通过筛选后，最多展示 36 小时。仅提供日期的公告不补时分，切换时区也不会改变日期。
+- 同一产品、同一类型、时间相差不超过 6 小时的 API 和 RSS 消息，按时间接近程度一对一合并。仍可能出现重复或误合并。动态总数还包含预告和到期提醒，不能用来计算重置次数。
+
+</details>
+
+<details>
+<summary><strong>在线更新延迟时怎么排查？</strong></summary>
+
+先看[数据来源](https://bufan1024.github.io/reset-radar/#sources)中各来源的上次成功时间，再看 [Actions 运行记录](https://github.com/bufan1024/reset-radar/actions/workflows/pages.yml)。仓库维护者可点击 **Run workflow** 手动发布。推送到 `main` 也会触发发布。
+
+[GitHub 定时任务](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) 在高峰期可能延迟或跳过。公开仓库连续 60 天无活动时，GitHub 会停用定时任务，可点击 **Enable workflow** 恢复。若 Actions 缓存已清理，RSS 历史会从上游仍提供的消息重新积累。
+
+</details>
+
+## 素材与致谢
+
+[产品图标](static/icons/NOTICE.txt) · [NASA 地球影像与原创星空背景](static/earth/NOTICE.txt) · [Archivo 与 IBM Plex Mono 字体](static/fonts/) · [Nayuki 二维码生成库](static/vendor/qrcodegen.js)
