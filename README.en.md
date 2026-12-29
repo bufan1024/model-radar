@@ -56,11 +56,11 @@ Open [http://127.0.0.1:8765/?lang=en](http://127.0.0.1:8765/?lang=en). To use an
 
 ## Data and updates
 
-[Live JSON](https://bufan1024.github.io/reset-radar/api/events.json) · [Deployment workflow](.github/workflows/pages.yml) · [Feed parsing and merging](feeds.py)
+[Live JSON](https://bufan1024.github.io/reset-radar/api/events.json) · [Timer](.github/workflows/timer.yml) · [Deployment workflow](.github/workflows/pages.yml) · [Feed parsing and merging](feeds.py)
 
 | Version | Automatic updates | What the refresh button does |
 | --- | --- | --- |
-| Hosted | GitHub Actions is scheduled to fetch data every 10 minutes. The page checks for a new version every minute while visible. | Checks for new data on GitHub Pages. The **Synced** time stays the same until a new version is published. |
+| Hosted | The site fetches data about every 10 minutes. The page checks for a new version every minute while visible. | Checks for new data on GitHub Pages. The **Synced** time stays the same until a new version is published. |
 | Local | The server fetches data every 10 minutes and caches it in `.cache/events.json`. | Requests a new fetch if at least 90 seconds have passed since the last sync. |
 
 If a source fails, the dashboard flags it and displays its last successful results when available. If every source fails or there are no usable updates, the hosted site keeps the previous version. The dashboard warns you when the last sync is more than 30 minutes old.
@@ -76,11 +76,17 @@ If a source fails, the dashboard flags it and displays its last successful resul
 </details>
 
 <details>
-<summary><strong>What should I check if updates are late?</strong></summary>
+<summary><strong>How do automatic updates work, and where can I check them?</strong></summary>
 
-Check the last successful sync for each feed on [Sources](https://bufan1024.github.io/reset-radar/?lang=en#sources), then review the [workflow runs](https://github.com/bufan1024/reset-radar/actions/workflows/pages.yml). Maintainers can select **Run workflow** to publish manually. Pushing to `main` also triggers a deployment.
+1. The [timer](https://github.com/bufan1024/reset-radar/actions/workflows/timer.yml) waits 10 minutes in a GitHub environment. **Waiting** is normal and uses no runner. The timer queues the next cycle before starting the current deployment, so a failed fetch or deployment doesn't stop the timer.
+2. Look for **Timed feed update** in the [deployment history](https://github.com/bufan1024/reset-radar/actions/workflows/pages.yml). Queueing, fetching, and deployment can shift the actual interval. Pushes to `main` and manual runs of the deployment workflow also publish the site.
+3. Check [Sources](https://bufan1024.github.io/reset-radar/?lang=en#sources) for each feed's last successful sync. If the Actions cache is cleared, RSS history starts rebuilding from items still available in the feed.
 
-[GitHub scheduled workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) may run late or skip a run during busy periods. GitHub disables scheduled workflows after 60 days of inactivity in a public repository. Select **Enable workflow** to resume them. If the Actions cache is cleared, RSS history starts rebuilding from the items still available in the feed.
+**Maintainer setup** — Choose GitHub Actions as the Pages source in a public repository. Create the `reset-radar-timer` environment, allow the `main` branch, and set **Wait timer** to 10 minutes. Set the repository Actions variable `RESET_RADAR_TIMER` to `enabled`, then select **Run workflow** on the timer once. If fewer than 600 seconds have elapsed, the timer stops to prevent rapid repeat runs.
+
+Only one timer can run at a time. If the request to queue the next cycle fails, the current cycle also skips publication. Restart the timer in Actions. An hourly [GitHub schedule](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) also attempts to recover a stopped timer, although GitHub may delay or skip scheduled runs.
+
+To pause updates, disable the timer workflow and cancel the waiting run. To resume, enable it and start it once.
 
 </details>
 

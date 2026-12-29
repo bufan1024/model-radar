@@ -56,11 +56,11 @@ python3 server.py
 
 ## 数据与更新
 
-[线上数据 JSON](https://bufan1024.github.io/reset-radar/api/events.json) · [发布工作流](.github/workflows/pages.yml) · [抓取与合并逻辑](feeds.py)
+[线上数据 JSON](https://bufan1024.github.io/reset-radar/api/events.json) · [定时器](.github/workflows/timer.yml) · [发布工作流](.github/workflows/pages.yml) · [抓取与合并逻辑](feeds.py)
 
 | 版本 | 自动更新 | 点击刷新 |
 | --- | --- | --- |
-| 在线版 | GitHub Actions 计划每 10 分钟抓取一次。页面在前台时每分钟检查新版本 | 检查 GitHub Pages 是否已发布新数据。没有新版本时，「上次同步」时间保持不变 |
+| 在线版 | 云端约每 10 分钟抓取一次，页面在前台时每分钟检查新版本 | 检查 GitHub Pages 是否已发布新数据。没有新版本时，「上次同步」时间保持不变 |
 | 本地版 | 服务每 10 分钟抓取一次，结果保存在 `.cache/events.json` | 请求重新抓取，两次同步至少间隔 90 秒 |
 
 单个来源失败时，看板会标明异常并尽量保留该来源上次成功的数据。全部抓取失败或没有可用动态时，在线版保留上次发布的网站。超过 30 分钟未同步时，页面会提示延迟。
@@ -76,11 +76,17 @@ python3 server.py
 </details>
 
 <details>
-<summary><strong>在线更新延迟时怎么排查？</strong></summary>
+<summary><strong>定时更新如何运行？在哪里查看记录？</strong></summary>
 
-先看[数据来源](https://bufan1024.github.io/reset-radar/?lang=zh#sources)中各来源的上次成功时间，再看 [Actions 运行记录](https://github.com/bufan1024/reset-radar/actions/workflows/pages.yml)。仓库维护者可点击 **Run workflow** 手动发布。推送到 `main` 也会触发发布。
+1. [定时器](https://github.com/bufan1024/reset-radar/actions/workflows/timer.yml) 在 GitHub 环境中等待 10 分钟。**Waiting** 是正常状态，等待期间不占用运行器。计时结束后，它先安排下一轮，再启动本轮发布。抓取或发布失败不会打断下一轮计时。
+2. [发布记录](https://github.com/bufan1024/reset-radar/actions/workflows/pages.yml) 中的 **Timed feed update** 由定时器触发。排队、抓取和部署需要时间，实际间隔会有浮动。推送到 `main` 或手动运行发布工作流也会更新网站。
+3. [数据来源](https://bufan1024.github.io/reset-radar/?lang=zh#sources) 显示各来源上次成功的时间。如果 Actions 缓存被清理，RSS 历史会从上游仍提供的消息重新积累。
 
-[GitHub 定时任务](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) 在高峰期可能延迟或跳过。公开仓库连续 60 天无活动时，GitHub 会停用定时任务，可点击 **Enable workflow** 恢复。若 Actions 缓存已清理，RSS 历史会从上游仍提供的消息重新积累。
+**维护者配置**　在公开仓库启用 GitHub Pages 的 GitHub Actions 发布方式。创建 `reset-radar-timer` 环境，允许 `main` 分支，设置 **Wait timer** 为 10 分钟。将仓库的 Actions 变量 `RESET_RADAR_TIMER` 设为 `enabled`，在定时器工作流点击 **Run workflow** 启动一次。计时不足 600 秒会停止，防止误配置造成连续触发。
+
+定时器只允许一个实例运行。如果安排下一轮的请求失败，本轮也会跳过发布。可在 Actions 里重新启动定时器。另有每小时一次的 [GitHub 原生定时任务](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)尝试自动恢复，但平台可能延迟或跳过执行。
+
+要暂停自动更新，禁用定时器工作流并取消正在等待的那一轮。要恢复，重新启用并运行一次定时器。
 
 </details>
 
