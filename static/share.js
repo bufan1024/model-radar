@@ -239,12 +239,106 @@ function sourceCode(ctx, url) {
   ctx.restore()
 }
 
+// Release and retirement dates are date-only. Lay out the source month in UTC
+// so the highlighted day stays put when the visitor changes time zones.
+function drawModelDate(g, date, accent, label) {
+  const [year, month, day] = date.split('-').map(Number)
+  const start = (new Date(Date.UTC(year, month - 1, 1)).getUTCDay() + 6) % 7
+  const days = new Date(Date.UTC(year, month, 0)).getUTCDate()
+  const row = Math.ceil((start + days) / 7)
+  const top = 290 - ((row - 1) * 17) / 2
+  for (let d = 1; d <= days; d++) {
+    const i = start + d - 1
+    const x = 361 + (i % 7) * 22
+    const y = top + Math.floor(i / 7) * 17
+    if (d === day) {
+      g.beginPath()
+      g.arc(x, y, 9, 0, 2 * Math.PI)
+      g.fillStyle = accent
+      g.fill()
+    }
+    label(String(d), x, y + 4, 11, d === day ? '#090c11' : '#9ca8b8', 550, 20, 'center', 'Plex,monospace')
+  }
+}
+
+function drawModelCard(m, g, label, block, caption, font) {
+  const release = m.phase === 'release'
+  const accent = { release: '#ceff61', upcoming: '#ffc175', retired: '#ffa194' }[m.phase]
+  const muted = '#adb6c4'
+  const rule = '#313946'
+  const mono = 'Plex,monospace'
+  const [[dateLabel, date], ...facts] = m.fields
+
+  // Resize short names, then break longer identifiers at a balanced separator.
+  function headline(text, y, maxSize, minSize, weight) {
+    g.font = `${weight} ${maxSize}px ${font}`
+    const width = (s) => g.measureText(s).width
+    let lines = [text]
+    if (width(text) * minSize > 468 * maxSize) {
+      let widest = width(text)
+      for (const split of text.matchAll(/[-_ /]/g)) {
+        const left = text.slice(0, split.index + 1).trimEnd()
+        const right = text.slice(split.index + 1).trimStart()
+        const span = Math.max(width(left), width(right))
+        if (left && right && span < widest) {
+          lines = [left, right]
+          widest = span
+        }
+      }
+    }
+    const size = Math.min(maxSize, lines.length === 2 ? minSize : (maxSize * 468) / width(text))
+    lines.forEach((line, i) => {
+      const baseline = y + size * (0.34 + (i - (lines.length - 1) / 2) * 1.15)
+      label(line, 36, baseline, size, '#f5f8fb', weight)
+    })
+  }
+
+  g.font = `600 15px ${font}`
+  const statusWidth = g.measureText(m.status).width
+  label(m.status, 504, 50, 15, accent, 600, 212, 'right')
+  g.beginPath()
+  g.arc(492 - statusWidth, 45, 4, 0, 2 * Math.PI)
+  g.fillStyle = accent
+  g.fill()
+  if (m.emblem) g.drawImage(m.emblem, 36, 88, 24, 24)
+  label(m.issuer, m.emblem ? 69 : 36, 106, 18, '#e2e8f1', 580, 425)
+  headline(release ? m.name : m.model.id, release ? 154 : 167, 45, release ? 25 : 31, 680)
+  if (release) label(m.idLabel + '  ' + m.model.id, 36, 204, 14, '#c0ccde', 500, 468, 'left', mono)
+  block(36, 226, 468, 1, rule)
+  label(dateLabel, 36, 267, 16, muted)
+  label(date.replaceAll('-', '.'), 33, 317, 43, accent, 500, 302, 'left', mono)
+  drawModelDate(g, date, accent, label)
+  block(36, 351, 468, 1, rule)
+
+  if (release) {
+    const rows = facts.filter(([, value]) => value !== '—')
+    const step = Math.min(48, 150 / rows.length)
+    const start = 432 - (step * (rows.length - 1)) / 2
+    rows.forEach(([key, value], i) => {
+      label(key, 36, start + i * step, 15, muted, 500, 123)
+      label(value, 504, start + i * step, 16, '#f5f8fb', 540, 336, 'right')
+    })
+  } else {
+    label(t('公告推荐替代', 'Suggested replacement'), 36, 387, 16, muted)
+    headline(facts[0][1], facts[1] ? 420 : 439, 29, 21, 600)
+    if (facts[1]) caption(facts[1][1], 36, 474, 14, '#ffe2be', 500, 468)
+  }
+  block(36, 501, 468, 1, rule)
+}
+
 // Layout in 540 × 675 units and draw at 2× for sharing on a phone.
 async function makeShareImage(m) {
   const canvas = $('#share-image')
   const g = canvas.getContext('2d')
   const mark = $('.brand img')
   await Promise.all([document.fonts.ready, mark.decode()])
+  if (m.model) {
+    await document.fonts.load('500 14px Plex')
+    if (m.emblem)
+      await m.emblem.decode().catch(() => {
+        m.emblem = null
+      })
+  }
   g.setTransform(2, 0, 0, 2, 0, 0)
   const white = '#f5f8fb',
     gray = '#adb6c4',
@@ -295,8 +389,10 @@ async function makeShareImage(m) {
   g.restore()
   g.drawImage(mark, 32, 28, 31, 31)
   label(t('重置了没', 'Reset Radar'), 71, 51, 21, white, 700)
-  label(m.zone, 504, 50, 15, gray, 500, 185, 'right')
-  if (m.provider === 'overview') {
+  if (m.zone) label(m.zone, 504, 50, 15, gray, 500, 185, 'right')
+  if (m.model) {
+    drawModelCard(m, g, label, block, caption, font)
+  } else if (m.provider === 'overview') {
     drawOverview(m, label, block)
   } else {
     label(m.name, 33, 149, 54, white, 700, 355)
@@ -311,8 +407,10 @@ async function makeShareImage(m) {
       label(value, 504, 415 + 53 * i, 17, white, 540, 335, 'right')
     }
     block(36, 488, 468, 1, '#2a313d')
+  }
+  if (m.url) {
     sourceCode(g, m.url)
-    label(t('扫码查看来源', 'Scan to view the source'), 157, 546, 17, white, 620)
+    label(m.scanLabel || t('扫码查看来源', 'Scan to view the source'), 157, 546, 17, white, 620, 346)
     label(m.sources, 157, 574, 15, gray, 500, 346)
     caption(m.note, 157, 602, 13.5, gray, 500, 346)
     label(t('更新于 ', 'Updated ') + m.checked, 36, 648, 12.5, gray)
@@ -326,8 +424,11 @@ async function makeShareImage(m) {
   )
 }
 
-async function openShareCard(provider, activity) {
-  const m = shareModel(provider, activity)
+function openShareCard(provider, activity) {
+  return showShareCard(shareModel(provider, activity))
+}
+
+async function showShareCard(m) {
   if (!m) return
   const dialog = $('#share-dialog'),
     image = $('#share-image'),
@@ -335,9 +436,9 @@ async function openShareCard(provider, activity) {
   const result = $('#share-result'),
     send = $('#send-image'),
     fallback = $('#share-text')
-  $('#share-heading').textContent = english
-    ? 'Share ' + (provider === 'overview' ? 'overview' : m.name)
-    : m.name + ' · 分享卡片'
+  $('#share-heading').textContent =
+    m.heading ||
+    (english ? 'Share ' + (m.provider === 'overview' ? 'overview' : m.name) : m.name + ' · 分享卡片')
   result.textContent = ''
   fallback.hidden = image.hidden = save.hidden = send.hidden = true
   const message = (msg) => {
@@ -358,7 +459,7 @@ async function openShareCard(provider, activity) {
     const blob = await makeShareImage(m)
     const file = new File(
       [blob],
-      t('重置了没-', 'Reset-Radar-') + provider + '-' + format(Date.now()) + '.png',
+      t('重置了没-', 'Reset-Radar-') + (m.filename || m.provider + '-' + format(Date.now())) + '.png',
       {
         type: blob.type,
       },

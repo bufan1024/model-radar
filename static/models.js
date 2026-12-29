@@ -132,6 +132,7 @@ const modelUpdates = (() => {
   function modelRow(m, index) {
     const release = tab === 'release'
     const secondary = release ? labName(m.lab) : m.platform
+    const shareLabel = esc(t('分享 ', 'Share ') + m.name)
     return `<button class="model-row" data-model="${index}" aria-haspopup="dialog">
       <span class="model-name">${mark(m.lab)}<span><strong>${esc(m.name)}</strong>
         <small>${esc(secondary)}${m.openWeights ? `<em>${t('开放权重', 'Open weights')}</em>` : ''}</small></span></span>
@@ -142,6 +143,9 @@ const modelUpdates = (() => {
         <span class="model-context" title="${esc(totalTokens(m.context))}">${compact(m.context)}</span>`
           : `<span class="replacement">${esc(replacement(m))}</span>`
       }
+    </button>
+    <button class="model-share" data-model-share="${index}" aria-label="${shareLabel}" title="${shareLabel}" aria-haspopup="dialog">
+      ${icon('share')}<span>${t('分享', 'Share')}</span>
     </button>`
   }
 
@@ -217,7 +221,8 @@ const modelUpdates = (() => {
             ? `<span class="model-inputs">${t('支持输入', 'Input types')}</span><span class="model-context">${t('上下文窗口', 'Context window')}</span>`
             : `<span class="replacement">${t('推荐替代', 'Suggested replacement')}</span>`
         }
-      </div>${rows.map(modelRow).join('')}</div>
+      </div><span class="model-keys share-label">${t('分享', 'Share')}</span>
+      ${rows.map(modelRow).join('')}</div>
       <div class="pagebar"><span>${start + 1}–${start + rows.length} / ${items.length}</span><div>
         <button class="icon" data-model-page="-1" aria-label="${t('上一页', 'Previous page')}" ${page === 1 ? 'disabled' : ''}>${icon('back')}</button>
         ${page} / ${pages}
@@ -244,7 +249,8 @@ const modelUpdates = (() => {
     renderRows()
   }
 
-  function detail(m) {
+  // The dialog and the export use one snapshot, even if the feed refreshes.
+  function describe(m) {
     const release = tab === 'release'
     const status = release
       ? t('新发布', 'Released')
@@ -252,7 +258,7 @@ const modelUpdates = (() => {
         ? t('计划下线', 'Scheduled retirement')
         : t('已下线', 'Retired')
     const fields = [[release ? t('发布日期', 'Release date') : t('下线日期', 'Shutdown date'), m.date]]
-    let links = ''
+    const refs = []
     if (release) {
       fields.push(
         [t('支持输入', 'Input'), modes(m.inputs)],
@@ -266,15 +272,8 @@ const modelUpdates = (() => {
         m.openWeights && t('开放权重', 'Open weights'),
       ].filter(Boolean)
       if (features.length) fields.push([t('特性', 'Features'), features.join(' · ')])
-      if (m.url)
-        links += link(
-          m.url,
-          `<span class="source-link">${t('模型资料', 'Model reference')} ${icon('arrow')}</span>`,
-        )
-      links += link(
-        'https://github.com/anomalyco/models.dev/blob/dev/models/' + m.id + '.toml',
-        `<span class="source-link">Models.dev ${icon('arrow')}</span>`,
-      )
+      if (m.url) refs.push([t('模型资料', 'Model reference'), m.url])
+      refs.push(['Models.dev', 'https://github.com/anomalyco/models.dev/blob/dev/models/' + m.id + '.toml'])
     } else {
       fields.push([t('推荐替代', 'Suggested replacement'), replacement(m)])
       if (m.lab === 'openai' && m.id.includes('tts') && m.replacement.startsWith('gpt-realtime')) {
@@ -286,31 +285,76 @@ const modelUpdates = (() => {
           ),
         ])
       }
-      links = link(
-        m.url,
-        `<span class="source-link">${t('查看官方下线公告', 'Official retirement notice')} ${icon('arrow')}</span>`,
-      )
+      refs.push([t('查看官方下线公告', 'Official retirement notice'), m.url])
     }
+    const source = data.models.sources.find((s) => (release ? s.id === 'releases' : s.name === m.platform))
+    return {
+      model: m,
+      phase: tab,
+      name: m.name,
+      issuer: m.platform || labName(m.lab),
+      idLabel: release ? t('目录 ID', 'Catalog ID') : 'API ID',
+      status,
+      fields,
+      refs,
+      checked: format(source?.updated || data.checked),
+      note: release
+        ? t(
+            '日期来自 Models.dev，各平台上线时间可能不同。',
+            'Release date from Models.dev. Availability varies by platform.',
+          )
+        : t(
+            '仅限上述 API。停用与迁移以官方公告为准。',
+            'Applies to this API only. See the official notice for timing and migration requirements.',
+          ),
+    }
+  }
+
+  function share(info, emblem) {
+    const { model: m, phase, issuer, status, idLabel, fields, refs, note, checked } = info
+    const release = phase === 'release'
+    const text = [
+      issuer + ' · ' + status,
+      ...(release ? [m.name] : []),
+      [idLabel, m.id].join(' · '),
+      ...fields.map(([label, value]) => label + ' · ' + value),
+      note,
+      ...refs.map(([label, url]) => label + '  ' + url),
+      t('重置了没 · 更新于 ', 'Reset Radar · Updated ') + checked,
+    ].join('\n')
+    const fileKey = m.id.replace(/[^a-z0-9._-]+/gi, '-')
+    return showShareCard({
+      ...info,
+      text,
+      emblem,
+      url: refs[0][1],
+      sources: m.url ? new URL(m.url).hostname : 'Models.dev',
+      scanLabel: release
+        ? t('扫码查看模型资料', 'Scan for model details')
+        : t('扫码查看官方公告', 'Scan for the official notice'),
+      heading: release ? t('分享模型发布', 'Share release') : t('分享模型下线', 'Share retirement'),
+      filename: phase + '-' + fileKey + '-' + m.date,
+    })
+  }
+
+  function detail(m) {
+    const info = describe(m)
+    const { fields, refs, status, issuer, idLabel, note } = info
+    const links = refs
+      .map(([label, url]) => link(url, `<span class="source-link">${label} ${icon('arrow')}</span>`))
+      .join('')
     $('#detail').ariaLabel = t('模型详情', 'Model details')
     $('#detailBody').innerHTML =
-      `<div class="product">${mark(m.lab)}${esc(m.platform || labName(m.lab))}<span class="tag">${status}</span></div>
-      ${release ? `<h2 class="model-heading">${esc(m.name)}</h2>` : ''}
-      <div class="model-code"><span>${release ? t('目录 ID', 'Catalog ID') : 'API ID'}</span>
+      `<div class="product">${mark(m.lab)}${esc(issuer)}<span class="tag">${status}</span></div>
+      ${info.phase === 'release' ? `<h2 class="model-heading">${esc(m.name)}</h2>` : ''}
+      <div class="model-code"><span>${idLabel}</span>
         <code>${esc(m.id)}</code><button class="icon" data-copy-id aria-label="${t('复制标识', 'Copy ID')}">${icon('copy')}</button></div>
       <span class="model-copy-result" role="status"></span>
       <dl>${fields.map(([key, value]) => `<div><dt>${key}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
       <div class="links">${links}</div>
-      <p class="hint">${
-        release
-          ? t(
-              '日期来自模型目录，具体平台的上线时间可能不同。',
-              'The release date can differ from availability on a particular platform.',
-            )
-          : t(
-              '仅适用于上述 API。具体停用时间和迁移要求请以官方公告为准。',
-              'Applies to this API only. See the official notice for timing and migration requirements.',
-            )
-      }</p>`
+      <p class="hint">${note}</p>
+      <button class="share-entry" aria-haspopup="dialog">${icon('share')}${t('分享这条动态', 'Share this update')}</button>`
+    $('#detailBody .share-entry').onclick = () => share(info, $('#detailBody .product img'))
     $('#detailBody [data-copy-id]').onclick = async () => {
       const hint = $('#detailBody .model-copy-result')
       try {
@@ -362,6 +406,9 @@ const modelUpdates = (() => {
     const button = e.target.closest('button')
     if (!button || !data.models) return
     const d = button.dataset
+    if (d.modelShare !== undefined) {
+      return share(describe(rows[Number(d.modelShare)]), button.previousElementSibling.querySelector('img'))
+    }
     if (d.model !== undefined) return detail(rows[Number(d.model)])
     if (d.modelPage) {
       page += Number(d.modelPage)

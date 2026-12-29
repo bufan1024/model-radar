@@ -167,6 +167,8 @@
   width: 14px;
 }
 .model-table {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   overflow: hidden;
   border: 1px solid #9cbeee30;
   border-radius: 16px;
@@ -191,13 +193,35 @@
   font-size: 13px;
   background: #839bce09;
 }
-.model-row + .model-row {
+button.model-row,
+.model-share {
   border-top: 1px solid var(--rule);
 }
-button.model-row:hover {
+.model-share,
+.share-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 22px 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.model-share .ico {
+  width: 16px;
+  height: 16px;
+}
+.model-share:hover,
+.model-share:focus-visible {
+  color: var(--accent);
+}
+button.model-row:hover,
+button.model-row:hover + .model-share,
+.model-share:hover {
   background: #a6bcdb0c;
 }
-button.model-row:focus-visible {
+button.model-row:focus-visible,
+.model-share:focus-visible {
   outline-offset: -3px;
 }
 .model-name {
@@ -324,6 +348,14 @@ button.model-row:focus-visible {
   }
 }
 @media (max-width: 940px) {
+  .model-share span {
+    display: none;
+  }
+  .model-share,
+  .share-label {
+    padding: 0 14px 0 4px;
+    min-width: 44px;
+  }
   .track-date {
     column-gap: 7px;
   }
@@ -410,11 +442,17 @@ button.model-row:focus-visible {
   }
 }
 @media (max-width: 600px) {
+  .model-share,
+  .share-label {
+    min-width: 38px;
+    padding: 0 8px 0 0;
+    font-size: 11px;
+  }
   .release .model-row,
   .model-row {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px 10px;
-    padding: 11px 13px;
+    padding: 11px 9px 11px 13px;
   }
   .model-row .model-context,
   .model-keys .replacement {
