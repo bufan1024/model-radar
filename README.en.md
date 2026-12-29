@@ -50,7 +50,7 @@ Model updates keep the source's calendar date and stay separate from quota reset
 </p>
 
 - **Calendar.** Select a date with product icons to read that day's updates. You can also select a bar in **Last 30 days** on the overview to jump to a date. The calendar groups reports by announcement date and excludes daily recurring offers.
-- **Share cards.** Choose **Share overview**, **Share** in a product row, or **Share this update** in the details. Copy the text or save a 1080 × 1350 PNG. Cards for a single product or update include a QR code linking to the source.
+- **Share cards.** Choose **Share overview**, **Share** in a product row, or **Share this update** in the details. Copy the text or save a 1080 × 1350 PNG. The text links back to the dashboard in your current language. Scan an overview card to open the dashboard or a single card to visit the original source.
 
 ## Run locally
 

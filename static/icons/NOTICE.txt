@@ -3,6 +3,9 @@
 仅用于标识列表中的产品，不代表与供应商存在合作或背书关系。文件均为原图。
 All trademarks belong to their respective owners.
 
+GitHub
+https://github.githubassets.com/favicons/favicon-dark.svg
+
 Codex
 OpenAI ChatGPT desktop for macOS, v26.1218.102019
 ChatGPT.app/Contents/Resources/icon-codex-light.png

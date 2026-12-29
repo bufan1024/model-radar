@@ -1,3 +1,11 @@
+// Only share the public dashboard, never the local preview URL or its query parameters.
+function dashboardUrl(section = 'home') {
+  const url = new URL('https://bufan1024.github.io/model-radar/')
+  url.searchParams.set('lang', t('zh', 'en'))
+  if (section !== 'home') url.hash = section
+  return url.href
+}
+
 // Build the picture and the copyable message from the same snapshot. Never turn
 // an announcement timestamp, a promotion or a relative hint into a reset time.
 function shareModel(provider, activity) {
@@ -125,6 +133,7 @@ function shareModel(provider, activity) {
   }
   const checked = stamp(data.checked)
   const sources = [...new Set(event.sources.map((s) => sourceName(s.feed)))].join(' / ')
+  const dashboard = dashboardUrl(view())
   if (rows.length > 2) rows.length = 2
   const text = [
     name + ' · ' + kinds[event.kind] + t('（', ' (') + zone + t('）', ')'),
@@ -134,6 +143,7 @@ function shareModel(provider, activity) {
     note,
     t('来源 ', 'Source · ') + sources + '  ' + source.url,
     brandName(english) + t(' · 更新于 ', ' · Updated ') + checked,
+    dashboard,
   ].join('\n')
   return {
     provider,
@@ -148,6 +158,7 @@ function shareModel(provider, activity) {
     checked,
     sources,
     url: source.url,
+    dashboard,
     text,
   }
 }
@@ -174,6 +185,7 @@ function overviewModel(now) {
     }
   })
   const name = t('额度重置速览', 'Quota reset overview')
+  const dashboard = dashboardUrl()
   const note = t(
     '仅统计公开的额外重置消息，实际到账以账户为准。',
     'Public extra resets only. Your account may update later.',
@@ -192,8 +204,9 @@ function overviewModel(now) {
     ),
     note,
     t('更新于 ', 'Updated ') + checked,
+    dashboard,
   ].join('\n')
-  return { provider: 'overview', name, zone, checked, rows, text, note }
+  return { provider: 'overview', name, zone, checked, rows, text, note, dashboard }
 }
 
 function drawOverview(m, label, block) {
@@ -204,20 +217,16 @@ function drawOverview(m, label, block) {
   label(t('供应商', 'Provider'), 36, 170, 14, muted)
   label(t('上次重置消息', 'Last reset report'), 200, 170, 14, muted)
   label(t('下次重置', 'Next reset'), 504, 170, 14, muted, 500, 150, 'right')
-  const step = 407 / m.rows.length
+  const step = 373 / m.rows.length
   m.rows.forEach((row, i) => {
     const y = 183 + step * i
     block(36, y, 468, 1, '#2b3340')
-    label(row.name, 36, y + (row.scope ? 19 : 28), 17, light, 650, 153)
-    if (row.scope) label(row.scope, 36, y + 36, 11.5, muted, 500, 153)
-    label(row.at, 200, y + (row.pending ? 19 : 28), 15, light, 500, 153)
-    if (row.pending) label(t('待核实', 'Unverified'), 200, y + 36, 11.5, muted)
-    label(row.status, 504, y + 28, 14, row.announced ? green : muted, 520, 141, 'right')
+    label(row.name, 36, y + (row.scope ? 17 : 26), 17, light, 650, 153)
+    if (row.scope) label(row.scope, 36, y + 33, 11.5, muted, 500, 153)
+    label(row.at, 200, y + (row.pending ? 17 : 26), 15, light, 500, 153)
+    if (row.pending) label(t('待核实', 'Unverified'), 200, y + 33, 11.5, muted)
+    label(row.status, 504, y + 26, 14, row.announced ? green : muted, 520, 141, 'right')
   })
-  block(36, 590, 468, 1, '#2b3340')
-  label(m.note, 36, 615, 14, muted)
-  label(t('更新于 ', 'Updated ') + m.checked, 36, 646, 12, muted)
-  label('SI Resets · ResetNow · NASA', 504, 646, 12, muted, 500, 255, 'right')
 }
 
 function sourceCode(ctx, url, topEdge = 1046, size = 204) {
@@ -297,10 +306,17 @@ async function drawModelOverview(m, g, label, block) {
       label(date(day), 504, center + 5, 15, accent, 500, 108, 'right', mono)
     })
   })
-  block(36, 556, 468, 1, line)
+}
+
+function drawOverviewFooter(m, g, label, block) {
+  const models = m.provider === 'model-overview'
+  const muted = '#aeb9ca'
+  block(36, 556, 468, 1, '#2b3340')
   sourceCode(g, m.dashboard, 1132, 178)
   label(
-    t('扫码查看完整列表与迁移建议', 'Scan for all models and migration notes'),
+    models
+      ? t('扫码查看完整列表与迁移建议', 'Scan for all models and migration notes')
+      : t('扫码查看最新额度动态', 'Scan for the latest quota updates'),
     139,
     590,
     16.5,
@@ -309,7 +325,10 @@ async function drawModelOverview(m, g, label, block) {
     365,
   )
   label(m.note, 139, 616, 14, muted, 500, 365)
-  label('Models.dev  ·  ' + t('厂商公告', 'API notices') + '  ·  NASA', 139, 642, 12.5, muted)
+  const credit = models
+    ? 'Models.dev  ·  ' + t('厂商公告', 'API notices') + '  ·  NASA'
+    : t('更新于 ', 'Updated ') + m.checked + '  ·  SI Resets · ResetNow · NASA'
+  label(credit, 139, 642, 12.5, muted, 500, 365)
 }
 
 // Release and retirement dates are date-only. Lay out the source month in UTC
@@ -490,6 +509,8 @@ async function makeShareImage(m) {
     caption(m.note, 157, 602, 13.5, gray, 500, 346)
     label(t('更新于 ', 'Updated ') + m.checked, 36, 648, 12.5, gray)
     label(t('地球影像  NASA', 'Earth imagery · NASA'), 504, 648, 12.5, gray, 500, 150, 'right')
+  } else {
+    drawOverviewFooter(m, g, label, block)
   }
   return new Promise((resolve, reject) =>
     canvas.toBlob(
@@ -548,7 +569,9 @@ async function showShareCard(m) {
       URL.revokeObjectURL(url)
       save.removeAttribute('href')
     }
-    const native = navigator.canShare?.({ files: [file] })
+    const payload = { title: brandName(english) + ' · ' + m.name, files: [file] }
+    const native = navigator.canShare?.(payload)
+    if (native && navigator.canShare({ ...payload, url: m.dashboard })) payload.url = m.dashboard
     if (native || (navigator.clipboard?.write && window.ClipboardItem)) {
       send.hidden = false
       send.innerHTML = native
@@ -556,8 +579,7 @@ async function showShareCard(m) {
         : icon('picture') + t('复制图片', 'Copy image')
       send.onclick = async () => {
         try {
-          if (native)
-            await navigator.share({ title: brandName(english) + ' · ' + m.name, files: [file] })
+          if (native) await navigator.share(payload)
           else {
             await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
             message(t('图片已复制', 'Image copied'))

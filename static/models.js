@@ -317,6 +317,7 @@ const modelUpdates = (() => {
   function share(info, emblem) {
     const { model: m, phase, issuer, status, idLabel, fields, refs, note, checked } = info
     const release = phase === 'release'
+    const dashboard = dashboardUrl('models')
     const text = [
       issuer + ' · ' + status,
       ...(release ? [m.name] : []),
@@ -325,10 +326,12 @@ const modelUpdates = (() => {
       note,
       ...refs.map(([label, url]) => label + '  ' + url),
       brandName(english) + t(' · 更新于 ', ' · Updated ') + checked,
+      dashboard,
     ].join('\n')
     const fileKey = m.id.replace(/[^a-z0-9._-]+/gi, '-')
     return showShareCard({
       ...info,
+      dashboard,
       text,
       emblem,
       url: refs[0][1],
@@ -421,12 +424,7 @@ const modelUpdates = (() => {
       sources.some((s) => s.error) || now - Date.parse(data.checked) > 3 * data.interval * 1000
         ? t('部分数据可能过期，请查看最新来源。', 'Updates may be delayed. Check the sources.')
         : t('下线按平台和日期合并，ID 数含快照和别名。', 'ID counts include snapshots and aliases.')
-    const dashboard = new URL(
-      './',
-      location.protocol === 'https:' ? location.href : 'https://bufan1024.github.io/model-radar/',
-    )
-    dashboard.searchParams.set('lang', english ? 'en' : 'zh')
-    dashboard.hash = 'models'
+    const dashboard = dashboardUrl('models')
     const text = [
       brandName(english) + ' · ' + name + ' · ' + checked,
       ...sections.flatMap(({ title, summary, rows, empty }) => [
@@ -436,7 +434,7 @@ const modelUpdates = (() => {
       ]),
       '',
       note,
-      dashboard.href,
+      dashboard,
     ].join('\n')
     const icons = new Map([...latest, ...upcoming].map(({ lab }) => [lab, labIcon(lab)]))
     return showShareCard({
@@ -447,7 +445,7 @@ const modelUpdates = (() => {
       checked,
       note,
       text,
-      dashboard: dashboard.href,
+      dashboard,
       filename: 'model-overview-' + checked,
       heading: t('分享模型动态总览', 'Share model overview'),
     })
