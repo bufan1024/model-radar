@@ -21,7 +21,9 @@
 - **Verify a report.** Select a time or announcement to see the source and who qualifies. Reset Radar only tracks public reports. It has no access to your account, and your quota may update later.
 - **Follow a countdown.** The dashboard cycles through upcoming events. Hover over an event to show its countdown and pause the rotation. Move away to resume, or select the event for details.
 
-Reset Radar covers Codex, Claude, Antigravity, MiniMax, Grok, Kimi, Muse Code, Qwen, and GLM. Use the top-right controls to switch languages or choose Beijing time, Pacific time, or UTC.
+Reset Radar covers Codex, Claude, Antigravity, MiniMax, Grok, Kimi, Muse Code, Qwen, and GLM.
+
+Times follow your device's time zone by default. Choose Beijing time, Pacific time, or UTC in the top-right menu to save a preference. Select **Local** to follow your device again. Event times reflect daylight saving rules on the date of each event.
 
 On your first direct visit, the dashboard uses whichever comes first in your browser's language preferences, Chinese or English. If neither is listed, it defaults to English. Once you choose a language, the dashboard remembers it for future direct visits. Links in this README open in English without changing your saved preference.
 
@@ -58,7 +60,7 @@ Open [http://127.0.0.1:8765/?lang=en](http://127.0.0.1:8765/?lang=en). To use an
 
 | Version | Automatic updates | What the refresh button does |
 | --- | --- | --- |
-| Hosted | GitHub Actions is scheduled to fetch data every 10 minutes. The page checks for a new version every minute while visible. | Loads the latest data published on GitHub Pages. |
+| Hosted | GitHub Actions is scheduled to fetch data every 10 minutes. The page checks for a new version every minute while visible. | Checks for new data on GitHub Pages. The **Synced** time stays the same until a new version is published. |
 | Local | The server fetches data every 10 minutes and caches it in `.cache/events.json`. | Requests a new fetch if at least 90 seconds have passed since the last sync. |
 
 If a source fails, the dashboard flags it and displays its last successful results when available. If every source fails or there are no usable updates, the hosted site keeps the previous version. The dashboard warns you when the last sync is more than 30 minutes old.

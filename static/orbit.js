@@ -42,7 +42,7 @@ function starfield() {
 }
 
 const maps = Promise.all([texture('night'), texture('day')])
-async function renderPlanet() {
+async function renderPlanet(zone) {
   const [night, day] = await maps
   const w = (earth.width = 2000),
     h = (earth.height = 960)
@@ -54,7 +54,8 @@ async function renderPlanet() {
     c = Math.cos(spin),
     s = Math.sin(spin)
   const longitude = { 'Asia/Shanghai': 117, 'America/Los_Angeles': -124, UTC: -9 }
-  const lon = longitude[document.querySelector('#zone').value] / 360
+  // Other zones follow the device, with 15 degrees of longitude per hour.
+  const lon = (longitude[zone] ?? -new Date().getTimezoneOffset() / 4) / 360
   for (let j = 0; j < h; j++) {
     const y = (1180 - j) / 996
     for (let i = 0; i < w; i++) {
@@ -79,7 +80,7 @@ async function renderPlanet() {
         const z = Math.sqrt(1 - rr)
         const u = 0.5 + lon + Math.atan2(east, z) / TAU
         const v = 0.5 - Math.asin(north) / Math.PI
-        const tex = 4 * (Math.floor(v * 1800) * 3600 + Math.floor((u % 1) * 3600))
+        const tex = 4 * (Math.floor(v * 1800) * 3600 + Math.floor((u - Math.floor(u)) * 3600))
         const terrain = (day[tex] * 0.36 + day[tex + 1] * 0.54 + day[tex + 2] * 0.1) / 255
         const water = Math.min(1, Math.max(0, (day[tex + 2] - day[tex] - 10) / 54))
         const cities = Math.max(0, night[tex] * 0.61 + night[tex + 1] * 0.39 - 9)
@@ -138,6 +139,6 @@ function setDial(now, target) {
 }
 starfield()
 drawDial()
-function positionPlanet() {
-  renderPlanet().catch(() => earth.classList.add('unavailable'))
+function positionPlanet(zone) {
+  renderPlanet(zone).catch(() => earth.classList.add('unavailable'))
 }

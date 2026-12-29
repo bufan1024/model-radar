@@ -65,9 +65,39 @@ const options = (all, labels) =>
     .map(([id, n]) => `<option value="${id}">${n}</option>`)
     .join('')
 $$('[data-icon]').forEach((el) => (el.outerHTML = icon(el.dataset.icon)))
-$('#zone').value = localStorage.zone || 'Asia/Shanghai'
-if (!$('#zone').value) $('#zone').value = 'Asia/Shanghai'
-positionPlanet()
+const zoneSelect = $('#zone')
+let displayZone
+
+function zoneName(zone, style) {
+  return new Intl.DateTimeFormat(english ? 'en' : 'zh-CN', { timeZone: zone, timeZoneName: style })
+    .formatToParts()
+    .find((part) => part.type === 'timeZoneName').value
+}
+
+// Use the device's current offset in the menu, but format each event with its zone ID.
+function syncZone() {
+  const local = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+  const offset = zoneName(local, 'shortOffset').replace('GMT', 'UTC')
+  $('#local-zone').textContent = t('本地', 'Local') + ' · ' + offset
+  $('#local-zone').title = local
+  zoneSelect.value = localStorage.getItem('zone') || 'auto'
+  if (!zoneSelect.value) zoneSelect.value = 'auto'
+  const next = zoneSelect.value === 'auto' ? local : zoneSelect.value
+  zoneSelect.title = next
+  if (displayZone === next) return
+  const previous = displayZone
+  displayZone = next
+  positionPlanet(displayZone)
+  if (previous) {
+    if (month === format(Date.now(), 'day', previous).slice(0, 7)) month = null
+    refilter()
+  }
+}
+
+function zoneLabel() {
+  const preset = [...zoneSelect.options].find((option) => option.value === displayZone)
+  return preset?.text || zoneName(displayZone, 'longGeneric')
+}
 
 // Capture the original text once so switching languages never affects the icons.
 const labels = []
@@ -87,6 +117,7 @@ function applyLanguage() {
   lang.lang = t('en', 'zh-CN')
   lang.setAttribute('aria-label', t('Switch to English', '切换到中文'))
   for (const { el, property, zh, en } of labels) el[property] = t(zh, en)
+  syncZone()
   const back = $('.variant-return')
   if (back) {
     const id = previewLogo.toUpperCase()
@@ -137,7 +168,7 @@ const pad = (n) => String(n).padStart(2, '0')
 const formatters = new Map()
 // Some sources publish only a calendar date. It must not shift across time zones.
 const dayOnly = (t) => typeof t === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t)
-function format(time, type = 'day', zone = $('#zone').value) {
+function format(time, type = 'day', zone = displayZone) {
   if (dayOnly(time)) return type === 'day' ? time : '—'
   const key = type + zone
   if (!formatters.has(key)) {
@@ -236,6 +267,10 @@ function header() {
   $('#health').textContent =
     t('上次同步 ', 'Synced ') +
     (format(data.checked) === format(Date.now()) ? format(data.checked, 'long') : stamp(data.checked))
+  if (data.readOnly) {
+    $('#refresh').title = t('检查已发布的数据，不触发抓取', 'Check published data without fetching from providers')
+    $('#refresh').ariaLabel = t('检查更新', 'Check for updates')
+  }
   $('#notice').hidden = !errors.length && !delayed
   $('#notice').innerHTML = errors.length
     ? esc(errors.map((s) => sourceName(s.id)).join(t('、', ', '))) +
@@ -582,7 +617,7 @@ function tick() {
     Math.floor(remaining / 86400),
   )
   setDial(secondsOfDay(now), item ? secondsOfDay(item.at) : null)
-  $('#local').textContent = $('#zone').selectedOptions[0].text + ' ' + format(now, 'long')
+  $('#local').textContent = zoneSelect.selectedOptions[0].text + ' ' + format(now, 'long')
   $('#moment').textContent = item
     ? t(clock(item.at) + ' ' + item.action, item.action + ' ' + clock(item.at))
     : ''
@@ -825,7 +860,7 @@ function detail(e) {
     )
   add(t('适用范围', 'Applies to'), localizedScope(e))
   if (!dayOnly(e.at) || e.scheduledAt || e.end)
-    add(t('当前时区', 'Time zone'), $('#zone').selectedOptions[0].text)
+    add(t('当前时区', 'Time zone'), zoneLabel())
   if (e.provisional)
     add(t('核验状态', 'Status'), t('第三方初步记录，待进一步核实', 'Unverified third-party report'))
   const sources = e.sources.map((s) =>
@@ -893,7 +928,8 @@ async function load(refresh = false) {
       : await fetch('./api/events.json', { cache: 'no-cache' })
     if (!res.ok) throw Error(res.status)
     const next = await res.json()
-    if (next.checked !== data?.checked) {
+    const updated = next.checked !== data?.checked
+    if (updated) {
       if (!data) {
         names = next.providers
         $('#provider').innerHTML = options(t('全部产品', 'All providers'), names)
@@ -906,7 +942,12 @@ async function load(refresh = false) {
       if (view() === 'home') cards()
     }
     if (refresh && next.readOnly) {
-      notify(t('已加载最新发布的数据', 'Loaded the latest published data'))
+      const checkedAt = format(Date.now(), 'long')
+      notify(
+        updated
+          ? t('已加载新发布的数据', 'Loaded the latest update')
+          : t(`${checkedAt} 已检查，暂无新发布的数据`, `Checked at ${checkedAt}. No newer data published.`),
+      )
     } else if (refresh) {
       notify(
         !next.refreshed
@@ -941,10 +982,10 @@ function refilter() {
 }
 $('#query').oninput = refilter
 $('#provider').onchange = $('#kind').onchange = refilter
-$('#zone').onchange = () => {
-  localStorage.zone = $('#zone').value
-  positionPlanet()
-  refilter()
+zoneSelect.onchange = () => {
+  if (zoneSelect.value === 'auto') localStorage.removeItem('zone')
+  else localStorage.setItem('zone', zoneSelect.value)
+  syncZone()
 }
 $('#refresh').onclick = () => load(true)
 window.addEventListener('hashchange', () => {
@@ -1041,6 +1082,7 @@ window.addEventListener('popstate', syncLanguage)
 window.addEventListener('languagechange', syncLanguage)
 window.addEventListener('storage', (e) => {
   if (e.key === 'language' || e.key === null) syncLanguage()
+  if (e.key === 'zone' || e.key === null) syncZone()
 })
 applyLanguage()
 load()
@@ -1048,5 +1090,8 @@ setInterval(() => {
   if (!document.hidden) load()
 }, 60000)
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) load()
+  if (!document.hidden) {
+    syncZone()
+    load()
+  }
 })

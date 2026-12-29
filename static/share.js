@@ -7,7 +7,7 @@ function shareModel(provider, activity) {
   const event = activity || next || last
   if (!event) return null
   const name = names[provider]
-  const zone = $('#zone').selectedOptions[0].text
+  const zone = zoneLabel()
   const isPlan = !!event.scheduledAt
   const preview = event.kind === 'preview'
   const currentPreview = preview && event.key === next?.key
@@ -153,7 +153,7 @@ function shareModel(provider, activity) {
 }
 
 function overviewModel(now) {
-  const zone = $('#zone').selectedOptions[0].text
+  const zone = zoneLabel()
   const checked = stamp(data.checked)
   const rows = orderedPairs(now).map(({ name, provider, last, next }) => {
     const stale = data.sources.some((s) => s.error && [provider, 'schedules', 'rss'].includes(s.id))
