@@ -1,12 +1,6 @@
 const $ = (sel) => document.querySelector(sel)
 const $$ = (sel) => [...document.querySelectorAll(sel)]
-// A README link selects the language for this page without changing other tabs.
-function useEnglish() {
-  const lang = new URLSearchParams(location.search).get('lang')
-  if (lang === 'en' || lang === 'zh') return lang === 'en'
-  return localStorage.getItem('language') === 'en'
-}
-let english = useEnglish()
+let english = preferredLanguage() === 'en'
 const t = (zh, en) => (english ? en : zh)
 
 // A design review URL never changes the default mark or stores a preference.
@@ -125,13 +119,7 @@ function applyLanguage() {
 }
 $('#language').onclick = () => {
   english = !english
-  const lang = english ? 'en' : 'zh'
-  const url = new URL(location.href)
-  if (url.searchParams.has('lang')) {
-    url.searchParams.set('lang', lang)
-    history.replaceState(history.state, '', url)
-  }
-  localStorage.setItem('language', lang)
+  saveLanguage(english ? 'en' : 'zh')
   applyLanguage()
 }
 
@@ -1038,7 +1026,7 @@ document.addEventListener('click', (e) => {
   }
 })
 function syncLanguage() {
-  const next = useEnglish()
+  const next = preferredLanguage() === 'en'
   if (next === english) return
   // Keep an open preview and its generated image in the same language.
   const open = document.querySelector('dialog[open]')
@@ -1050,8 +1038,9 @@ function syncLanguage() {
   applyLanguage()
 }
 window.addEventListener('popstate', syncLanguage)
+window.addEventListener('languagechange', syncLanguage)
 window.addEventListener('storage', (e) => {
-  if (e.key === 'language') syncLanguage()
+  if (e.key === 'language' || e.key === null) syncLanguage()
 })
 applyLanguage()
 load()

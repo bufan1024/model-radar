@@ -48,12 +48,13 @@ function render(language) {
     .join('')
 }
 
-render(localStorage.getItem('language'))
+render(preferredLanguage())
 toggle.onclick = () => {
   const language = document.documentElement.lang === 'en' ? 'zh' : 'en'
-  localStorage.setItem('language', language)
+  saveLanguage(language)
   render(language)
 }
+window.addEventListener('languagechange', () => render(preferredLanguage()))
 window.addEventListener('storage', (event) => {
-  if (event.key === 'language') render(event.newValue)
+  if (event.key === 'language' || event.key === null) render(preferredLanguage())
 })

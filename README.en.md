@@ -21,7 +21,9 @@
 - **Verify a report.** Select a time or announcement to see the source and who qualifies. Reset Radar only tracks public reports. It has no access to your account, and your quota may update later.
 - **Follow a countdown.** The dashboard cycles through upcoming events. Hover over an event to show its countdown and pause the rotation. Move away to resume, or select the event for details.
 
-Reset Radar covers Codex, Claude, Antigravity, MiniMax, Grok, Kimi, Muse Code, Qwen, and GLM. Links in this README open the dashboard in English. Use the top-right controls to switch languages or choose Beijing time, Pacific time, or UTC.
+Reset Radar covers Codex, Claude, Antigravity, MiniMax, Grok, Kimi, Muse Code, Qwen, and GLM. Use the top-right controls to switch languages or choose Beijing time, Pacific time, or UTC.
+
+On your first direct visit, the dashboard uses whichever comes first in your browser's language preferences, Chinese or English. If neither is listed, it defaults to English. Once you choose a language, the dashboard remembers it for future direct visits. Links in this README open in English without changing your saved preference.
 
 ## Browse by date and share an update
 
