@@ -1,6 +1,12 @@
 const $ = (sel) => document.querySelector(sel)
 const $$ = (sel) => [...document.querySelectorAll(sel)]
-let english = localStorage.getItem('language') === 'en'
+// A README link selects the language for this page without changing other tabs.
+function useEnglish() {
+  const lang = new URLSearchParams(location.search).get('lang')
+  if (lang === 'en' || lang === 'zh') return lang === 'en'
+  return localStorage.getItem('language') === 'en'
+}
+let english = useEnglish()
 const t = (zh, en) => (english ? en : zh)
 
 // A design review URL never changes the default mark or stores a preference.
@@ -119,7 +125,13 @@ function applyLanguage() {
 }
 $('#language').onclick = () => {
   english = !english
-  localStorage.setItem('language', english ? 'en' : 'zh')
+  const lang = english ? 'en' : 'zh'
+  const url = new URL(location.href)
+  if (url.searchParams.has('lang')) {
+    url.searchParams.set('lang', lang)
+    history.replaceState(history.state, '', url)
+  }
+  localStorage.setItem('language', lang)
   applyLanguage()
 }
 
@@ -1025,19 +1037,21 @@ document.addEventListener('click', (e) => {
     $('.caption').scrollIntoView({ block: 'nearest' })
   }
 })
-window.addEventListener('storage', (e) => {
-  if (e.key !== 'language') return
+function syncLanguage() {
+  const next = useEnglish()
+  if (next === english) return
   // Keep an open preview and its generated image in the same language.
-  const sync = () => {
-    const open = document.querySelector('dialog[open]')
-    if (open) {
-      open.addEventListener('close', sync, { once: true })
-      return
-    }
-    english = localStorage.getItem('language') === 'en'
-    applyLanguage()
+  const open = document.querySelector('dialog[open]')
+  if (open) {
+    open.addEventListener('close', syncLanguage, { once: true })
+    return
   }
-  sync()
+  english = next
+  applyLanguage()
+}
+window.addEventListener('popstate', syncLanguage)
+window.addEventListener('storage', (e) => {
+  if (e.key === 'language') syncLanguage()
 })
 applyLanguage()
 load()

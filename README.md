@@ -5,15 +5,15 @@
 <p align="center">对比 9 款 AI 产品的上次额度重置和下次预告，查看限时加量、赠送额度与重置卡到期时间。</p>
 
 <p align="center">
-  <a href="https://bufan1024.github.io/reset-radar/"><strong>打开看板</strong></a> ·
-  <a href="https://bufan1024.github.io/reset-radar/#calendar">活动日历</a> ·
-  <a href="https://bufan1024.github.io/reset-radar/#sources">数据来源</a> ·
+  <a href="https://bufan1024.github.io/reset-radar/?lang=zh"><strong>打开看板</strong></a> ·
+  <a href="https://bufan1024.github.io/reset-radar/?lang=zh#calendar">活动日历</a> ·
+  <a href="https://bufan1024.github.io/reset-radar/?lang=zh#sources">数据来源</a> ·
   <a href="https://github.com/bufan1024/reset-radar/actions/workflows/pages.yml">同步记录</a>
 </p>
 
-[![重置了没首页，左侧对比九款产品的重置时间，右侧展示活动倒计时和近 30 天动态](docs/images/dashboard.png)](https://bufan1024.github.io/reset-radar/)
+[![重置了没首页，左侧对比九款产品的重置时间，右侧展示活动倒计时和近 30 天动态](docs/images/dashboard.png)](https://bufan1024.github.io/reset-radar/?lang=zh)
 
-**上图中，Codex 下次什么时候重置？** 左侧「已预告」表示已有重置计划，具体时间还没公布。右侧的「2 天」是 Business 重置卡的剩余有效期。截图仅作示例，最新状态请看[线上看板](https://bufan1024.github.io/reset-radar/)。
+**上图中，Codex 下次什么时候重置？** 左侧「已预告」表示已有重置计划，具体时间还没公布。右侧的「2 天」是 Business 重置卡的剩余有效期。截图仅作示例，最新状态请看[线上看板](https://bufan1024.github.io/reset-radar/?lang=zh)。
 
 ## 查看重置记录与预告
 
@@ -21,12 +21,12 @@
 - **核对来源**　点击时间或预告，查看原始消息和适用范围。看板只追踪公开消息，不读取个人账户。实际到账时间以账户为准。
 - **看倒计时**　活动会自动轮播。鼠标悬停在某项活动上即可切换并暂停，移开后继续轮播。点击活动可查看详情。
 
-支持 Codex、Claude、Antigravity、MiniMax、Grok、Kimi、Muse Code、Qwen 和 GLM。界面可切换中文或英文，时间可切换为北京时间、太平洋时间或 UTC。
+支持 Codex、Claude、Antigravity、MiniMax、Grok、Kimi、Muse Code、Qwen 和 GLM。从这份 README 打开看板时显示中文。右上角可切换中英文，也可选择北京时间、太平洋时间或 UTC。
 
 ## 按日期回看，生成分享卡片
 
 <p align="center">
-  <a href="https://bufan1024.github.io/reset-radar/#calendar"><img src="docs/images/calendar.png" width="49%" alt="活动日历按消息日期展示产品图标，支持搜索和筛选"></a>
+  <a href="https://bufan1024.github.io/reset-radar/?lang=zh#calendar"><img src="docs/images/calendar.png" width="49%" alt="活动日历按消息日期展示产品图标，支持搜索和筛选"></a>
   <a href="docs/images/share-card.png"><img src="docs/images/share-card.png" width="49%" alt="MiniMax 闲时双倍额度分享卡片，包含优惠时段、适用套餐和来源二维码"></a>
 </p>
 
@@ -43,7 +43,7 @@ cd reset-radar
 python3 server.py
 ```
 
-打开 [http://127.0.0.1:8765/](http://127.0.0.1:8765/)。如需更换端口，使用 `python3 server.py 8766`。按 `Ctrl+C` 停止服务。
+打开 [http://127.0.0.1:8765/?lang=zh](http://127.0.0.1:8765/?lang=zh)。如需更换端口，使用 `python3 server.py 8766`。按 `Ctrl+C` 停止服务。
 
 | 命令 | 用途 |
 | --- | --- |
@@ -74,7 +74,7 @@ python3 server.py
 <details>
 <summary><strong>在线更新延迟时怎么排查？</strong></summary>
 
-先看[数据来源](https://bufan1024.github.io/reset-radar/#sources)中各来源的上次成功时间，再看 [Actions 运行记录](https://github.com/bufan1024/reset-radar/actions/workflows/pages.yml)。仓库维护者可点击 **Run workflow** 手动发布。推送到 `main` 也会触发发布。
+先看[数据来源](https://bufan1024.github.io/reset-radar/?lang=zh#sources)中各来源的上次成功时间，再看 [Actions 运行记录](https://github.com/bufan1024/reset-radar/actions/workflows/pages.yml)。仓库维护者可点击 **Run workflow** 手动发布。推送到 `main` 也会触发发布。
 
 [GitHub 定时任务](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) 在高峰期可能延迟或跳过。公开仓库连续 60 天无活动时，GitHub 会停用定时任务，可点击 **Enable workflow** 恢复。若 Actions 缓存已清理，RSS 历史会从上游仍提供的消息重新积累。
 

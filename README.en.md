@@ -5,15 +5,15 @@
 <p align="center">See when nine AI products last reset their quotas and what's coming next. Track temporary boosts, bonus credits, and reset card expirations.</p>
 
 <p align="center">
-  <a href="https://bufan1024.github.io/reset-radar/"><strong>Open dashboard</strong></a> ·
-  <a href="https://bufan1024.github.io/reset-radar/#calendar">Calendar</a> ·
-  <a href="https://bufan1024.github.io/reset-radar/#sources">Sources</a> ·
+  <a href="https://bufan1024.github.io/reset-radar/?lang=en"><strong>Open dashboard</strong></a> ·
+  <a href="https://bufan1024.github.io/reset-radar/?lang=en#calendar">Calendar</a> ·
+  <a href="https://bufan1024.github.io/reset-radar/?lang=en#sources">Sources</a> ·
   <a href="https://github.com/bufan1024/reset-radar/actions/workflows/pages.yml">Sync history</a>
 </p>
 
-[![Reset Radar showing the last and next resets for nine AI products, an event countdown, and activity over the last 30 days](docs/images/dashboard-en.png)](https://bufan1024.github.io/reset-radar/)
+[![Reset Radar showing the last and next resets for nine AI products, an event countdown, and activity over the last 30 days](docs/images/dashboard-en.png)](https://bufan1024.github.io/reset-radar/?lang=en)
 
-**When is the next Codex reset?** In the screenshot, Codex has announced a reset but hasn't specified a time (**Time TBD**). The **2d** countdown shows how long you have left to use a Codex Business reset card. Check the [live dashboard](https://bufan1024.github.io/reset-radar/) for the latest updates.
+**When is the next Codex reset?** In the screenshot, Codex has announced a reset but hasn't specified a time (**Time TBD**). The **2d** countdown shows how long you have left to use a Codex Business reset card. Check the [live dashboard](https://bufan1024.github.io/reset-radar/?lang=en) for the latest updates.
 
 ## Find a reset
 
@@ -21,12 +21,12 @@
 - **Verify a report.** Select a time or announcement to see the source and who qualifies. Reset Radar only tracks public reports. It has no access to your account, and your quota may update later.
 - **Follow a countdown.** The dashboard cycles through upcoming events. Hover over an event to show its countdown and pause the rotation. Move away to resume, or select the event for details.
 
-Reset Radar covers Codex, Claude, Antigravity, MiniMax, Grok, Kimi, Muse Code, Qwen, and GLM. If the dashboard opens in Chinese, select **EN** in the top-right corner. You can choose Beijing time, Pacific time, or UTC. Your browser remembers both preferences.
+Reset Radar covers Codex, Claude, Antigravity, MiniMax, Grok, Kimi, Muse Code, Qwen, and GLM. Links in this README open the dashboard in English. Use the top-right controls to switch languages or choose Beijing time, Pacific time, or UTC.
 
 ## Browse by date and share an update
 
 <p align="center">
-  <a href="https://bufan1024.github.io/reset-radar/#calendar"><img src="docs/images/calendar-en.png" width="49%" alt="Event calendar with product icons on announcement dates and filters for provider and event type"></a>
+  <a href="https://bufan1024.github.io/reset-radar/?lang=en#calendar"><img src="docs/images/calendar-en.png" width="49%" alt="Event calendar with product icons on announcement dates and filters for provider and event type"></a>
   <a href="docs/images/share-card-en.png"><img src="docs/images/share-card-en.png" width="49%" alt="MiniMax share card showing the off-peak offer window, eligible plans, and a QR code linking to the source"></a>
 </p>
 
@@ -43,7 +43,7 @@ cd reset-radar
 python3 server.py
 ```
 
-Open [http://127.0.0.1:8765/](http://127.0.0.1:8765/). To use another port, run `python3 server.py 8766`. Press `Ctrl+C` to stop the server.
+Open [http://127.0.0.1:8765/?lang=en](http://127.0.0.1:8765/?lang=en). To use another port, run `python3 server.py 8766`. Press `Ctrl+C` to stop the server.
 
 | Command | Purpose |
 | --- | --- |
@@ -74,7 +74,7 @@ If a source fails, the dashboard flags it and displays its last successful resul
 <details>
 <summary><strong>What should I check if updates are late?</strong></summary>
 
-Check the last successful sync for each feed on [Sources](https://bufan1024.github.io/reset-radar/#sources), then review the [workflow runs](https://github.com/bufan1024/reset-radar/actions/workflows/pages.yml). Maintainers can select **Run workflow** to publish manually. Pushing to `main` also triggers a deployment.
+Check the last successful sync for each feed on [Sources](https://bufan1024.github.io/reset-radar/?lang=en#sources), then review the [workflow runs](https://github.com/bufan1024/reset-radar/actions/workflows/pages.yml). Maintainers can select **Run workflow** to publish manually. Pushing to `main` also triggers a deployment.
 
 [GitHub scheduled workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) may run late or skip a run during busy periods. GitHub disables scheduled workflows after 60 days of inactivity in a public repository. Select **Enable workflow** to resume them. If the Actions cache is cleared, RSS history starts rebuilding from the items still available in the feed.
 
