@@ -1,0 +1,39 @@
+重置了没（Reset Radar） · 供应商图标来源
+
+仅用于标识列表中的产品，不代表与供应商存在合作或背书关系。文件均为原图。
+All trademarks belong to their respective owners.
+
+Codex
+OpenAI ChatGPT desktop for macOS, v26.1218.102019
+ChatGPT.app/Contents/Resources/icon-codex-light.png
+https://openai.com/codex/
+
+Claude
+https://claude.com/icon.svg
+
+Google Antigravity
+https://antigravity.google/assets/image/antigravity-logo.png
+
+MiniMax
+https://platform.minimax.io/docs/
+https://platform.minimax.io/docs/mintlify-assets/_mintlify/favicons/minimax-cac98058/-WSO_KEoennf5XoM/_generated/favicon/android-chrome-192x192.png
+
+Kimi
+https://www.kimi.com/code
+https://www.kimi.com/pwa-192.png
+
+Qwen
+https://qwenlm.github.io/qwen-code-docs/favicon.png?v=2
+
+GLM · Z.ai
+https://z.ai/subscribe
+https://z-cdn.chatglm.cn/z-ai/static/logo.svg
+
+Grok
+https://grok.com/product/grok
+https://grok.com/grok-marketing-site/favicon.svg
+
+Muse Code · Meta
+Meta for Developers product-site favicon
+https://dev.meta.ai/products/muse-code
+https://dev.meta.ai/favicon.ico?favicon.0__pei86aoyzg.ico

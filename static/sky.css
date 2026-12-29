@@ -1,0 +1,167 @@
+/* Fixed artwork is independent of the height of the feed and the countdown canvas. */
+body {
+  isolation: isolate;
+  min-height: 100vh;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #03060c55, #06090f18 14%, #06090f82 72%),
+    url('/earth/sky.webp') center top / cover no-repeat;
+}
+@media (max-aspect-ratio: 9/10) {
+  body::before {
+    background-image:
+      linear-gradient(180deg, #03060c40, #06090f28 14%, #06090f99 68%),
+      url('/earth/sky-portrait.webp');
+  }
+}
+
+/* Meteors move with the page header. Only the small lights in the margins stay in view. */
+.sky {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sky {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 154px;
+    overflow: hidden;
+    display: block;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .sky::before,
+  .sky::after {
+    content: '';
+    position: absolute;
+    left: min(72%, 50% + 310px);
+    top: 51px;
+    width: clamp(78px, 11vw, 164px);
+    height: 8px;
+    background:
+      radial-gradient(circle at 5px 50%, white 1px, #b8ddff88 2px, transparent 4px),
+      linear-gradient(90deg, #eefaff, #88c0ff9c 22%, #70a6ff00) 5px center / calc(100% - 5px) 1px no-repeat;
+    filter: drop-shadow(0 0 4px #77bcff);
+    opacity: 0;
+    transform-origin: left center;
+    --angle: -12deg;
+    --distance: clamp(335px, 36vw, 480px);
+    animation: meteor 13s linear 0.6s infinite;
+  }
+  .sky::after {
+    left: 43%;
+    top: 73px;
+    width: min(8vw, 104px);
+    --angle: -14deg;
+    --distance: min(26vw, 310px);
+    animation-delay: 7.7s;
+  }
+  .sky i {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    background:
+      radial-gradient(circle, #fff 0.6px, #9dcbff77 1.5px, transparent 7px),
+      radial-gradient(ellipse 1px 7px, #d8efff, transparent),
+      radial-gradient(ellipse 6px 1px, #d8efff, transparent);
+    animation: starlight 5s ease-in-out infinite;
+  }
+  .sky i:nth-child(1) {
+    left: 26%;
+    top: 102px;
+    animation-delay: -2s;
+  }
+  .sky i:nth-child(2) {
+    left: 43%;
+    top: 126px;
+    animation-duration: 3.7s;
+  }
+  .sky i:nth-child(3) {
+    left: 70%;
+    top: 27px;
+    animation-delay: -3.2s;
+  }
+  .sky i:nth-child(n + 4) {
+    position: fixed;
+  }
+  .sky i:nth-child(4) {
+    left: 1%;
+    top: 38%;
+    animation-duration: 4.3s;
+  }
+  .sky i:nth-child(5) {
+    right: 1.4%;
+    top: 22%;
+    scale: 0.76;
+    animation-delay: -1s;
+  }
+  .sky i:nth-child(6) {
+    right: 0.6%;
+    top: 68%;
+    scale: 0.85;
+    animation-delay: -3.8s;
+  }
+  #hand circle:first-child {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: dial-pulse 2.8s ease-out infinite;
+  }
+}
+@media (max-width: 760px) {
+  .sky::before {
+    top: 39px;
+    left: 98%;
+    --angle: -27deg;
+    --distance: min(48vw, 208px);
+  }
+  .sky::after,
+  .sky i:nth-child(3) {
+    display: none;
+  }
+  .sky i:nth-child(1) {
+    left: 78%;
+    top: 62px;
+  }
+  .sky i:nth-child(2) {
+    top: 34px;
+  }
+  .sky i:nth-child(n + 4) {
+    width: 12px;
+    right: 0;
+    scale: 0.62;
+  }
+  .sky i:nth-child(4) {
+    left: 0;
+  }
+}
+@keyframes meteor {
+  0% {
+    transform: rotate(var(--angle)) translateX(0) scaleX(0.15);
+    opacity: 0;
+  }
+  4% {
+    opacity: 0.86;
+  }
+  8% {
+    transform: rotate(var(--angle)) translateX(calc(-0.6 * var(--distance))) scaleX(1);
+    opacity: 0.76;
+  }
+  13%, 100% {
+    transform: rotate(var(--angle)) translateX(calc(-1 * var(--distance))) scaleX(0.4);
+    opacity: 0;
+  }
+}
+@keyframes starlight {
+  0%, 100% { opacity: 0.15; transform: scale(0.54); }
+  38% { opacity: 0.96; transform: scale(1.08); }
+  72% { opacity: 0.3; transform: scale(0.7); }
+}
+@keyframes dial-pulse {
+  0% { opacity: 1; transform: scale(0.65); }
+  78%, 100% { opacity: 0; transform: scale(1.85); }
+}

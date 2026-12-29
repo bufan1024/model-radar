@@ -1,0 +1,250 @@
+#overview th.row-link span {
+  justify-content: center;
+}
+#overview .row-link button {
+  padding: 0;
+  justify-content: center;
+  width: 100%;
+  gap: 6px;
+}
+#overview .row-link .ico {
+  width: 16px;
+  height: 16px;
+}
+#overview .row-link button:disabled {
+  opacity: 0.3;
+}
+#overview th.row-link span {
+  visibility: hidden;
+}
+.share-entry,
+#share-dialog form,
+.share-actions,
+.share-actions > * {
+  display: flex;
+  align-items: center;
+}
+.share-entry {
+  margin-top: 18px;
+  padding: 10px 14px;
+  background: var(--lime);
+  color: #101318;
+  border-radius: 9px;
+  font-weight: 600;
+  gap: 8px;
+  justify-content: center;
+  width: 100%;
+}
+#share-dialog {
+  padding: 15px 18px 17px;
+  width: min(464px, 94vw, calc(75dvh - 82px));
+  min-width: min(340px, 94vw);
+}
+#share-dialog form {
+  justify-content: space-between;
+  margin-bottom: 11px;
+}
+#share-dialog h2 {
+  font-size: 17px;
+  margin: 0;
+  letter-spacing: -0.3px;
+}
+#share-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid var(--rule);
+}
+.share-actions {
+  gap: 8px;
+  margin-top: 15px;
+  container: share-actions / inline-size;
+}
+.share-actions > * {
+  flex: 1;
+  min-height: 42px;
+  gap: 7px;
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  font-size: 13px;
+  justify-content: center;
+  white-space: nowrap;
+  font-weight: 560;
+}
+.share-actions > *:hover {
+  border-color: var(--interactive);
+  color: var(--interactive);
+}
+#send-image {
+  background: var(--lime);
+  color: #101318;
+  border-color: var(--lime);
+}
+#send-image:hover,
+.share-entry:hover {
+  filter: brightness(0.93);
+}
+#share-text {
+  width: 100%;
+  height: 96px;
+  margin-top: 12px;
+  font: 13px/1.55 var(--ui);
+}
+#share-result:not(:empty) {
+  font-size: 13px;
+  padding-top: 10px;
+  color: var(--text);
+  text-align: center;
+}
+@container share-actions (max-width: 360px) {
+  html:lang(en) .share-actions > * {
+    padding-inline: 3px;
+    font-size: 12px;
+  }
+  html:lang(en) .share-actions .ico {
+    display: none;
+  }
+}
+@media (max-width: 1100px) {
+  #overview thead th:nth-child(1) {
+    width: 33%;
+  }
+  #overview thead th:nth-child(2) {
+    width: 33%;
+  }
+  #overview thead th.row-link {
+    width: 9%;
+  }
+  #overview .row-link button span {
+    display: none;
+  }
+  #overview th.row-link span {
+    visibility: visible;
+  }
+}
+@media (max-width: 730px) {
+  #overview thead th:nth-child(1) {
+    width: 34%;
+  }
+  #overview thead th:nth-child(2) {
+    width: 32%;
+  }
+  #overview thead th.row-link {
+    width: 10%;
+  }
+  #overview .row-link .ico {
+    width: 15px;
+  }
+  #overview .row-link button {
+    margin-left: -3px;
+  }
+  #overview th.row-link span {
+    padding-right: 6px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 400px) {
+  #overview thead th:nth-child(2) {
+    width: 33%;
+  }
+  #overview time {
+    font-size: 13px;
+  }
+  #overview .next-time .ico {
+    display: none;
+  }
+  #overview .next-time > span,
+  #overview .unknown {
+    font-size: 11px;
+  }
+  #overview .next-time time {
+    white-space: normal;
+  }
+  #overview .next-time time b {
+    display: block;
+  }
+  #overview td .next-time small {
+    font-size: 10px;
+  }
+  #overview time span:not(:only-child) {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 365px) {
+  .share-actions > * {
+    gap: 4px;
+    font-size: 12px;
+  }
+  #share-dialog {
+    padding-inline: 12px;
+  }
+  .share-actions .ico {
+    width: 14px;
+  }
+  #overview time {
+    font-size: 12.5px;
+  }
+  #overview td small {
+    font-size: 9.5px;
+  }
+}
+#share-all {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  margin-left: auto;
+  margin-right: 18px;
+  padding: 7px 12px;
+  color: var(--accent);
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 550;
+}
+#share-all:hover {
+  background: var(--tint);
+}
+#share-all .ico {
+  width: 15px;
+  height: 15px;
+}
+main:not([data-page='home']) #share-all {
+  display: none;
+}
+@media (max-width: 560px) {
+  #share-all {
+    font-size: 12px;
+    margin-right: 10px;
+    gap: 4px;
+    padding: 5px 8px;
+  }
+}
+@media (max-width: 490px) {
+  html:lang(en) #share-all span {
+    display: none;
+  }
+  html:lang(en) #share-all {
+    width: 30px;
+    height: 30px;
+    justify-content: center;
+    padding: 0;
+    flex-shrink: 0;
+  }
+  html:lang(en) #overview th.row-link span {
+    padding-right: 2px;
+    font-size: 10px;
+  }
+}
+@media (max-width: 370px) {
+  #share-all {
+    font-size: 11px;
+    gap: 3px;
+    padding: 5px;
+    margin-right: 4px;
+  }
+  #share-all .ico {
+    width: 13px;
+  }
+}

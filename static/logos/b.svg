@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="#ceff61">
+  <title>重置了没 · 雷达</title>
+  <g transform="rotate(-40 32 32)">
+    <circle cx="32" cy="32" r="25" fill="none" stroke="#ceff61" stroke-width="9" stroke-dasharray="137 20" stroke-dashoffset="-10"/>
+    <circle cx="32" cy="32" r="12" fill="none" stroke="#ceff61" stroke-width="8" stroke-dasharray="56 20" stroke-dashoffset="-10"/>
+    <circle cx="58" cy="32" r="5"/>
+  </g>
+</svg>

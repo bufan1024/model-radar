@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>重置了没 · AI 额度动态</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=radar-b" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/sky.css" />
+    <script defer src="/orbit.js"></script>
+    <link rel="stylesheet" href="/share.css" />
+    <script defer src="/vendor/qrcodegen.js"></script>
+    <script defer src="/event-text.js"></script>
+    <script defer src="/share.js"></script>
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <div class="sky" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+    <header>
+      <div class="wrap head">
+        <a class="brand" href="#home">
+          <img src="mark.svg" width="36" height="36" alt="" />
+          <span data-en="Reset Radar">重置了没</span>
+        </a>
+        <nav aria-label="主导航" data-label-en="Main navigation">
+          <a href="#home" data-en="Overview">额度动态</a>
+          <a href="#calendar" data-en="Calendar">活动日历</a>
+          <a href="#sources" data-en="Sources">数据来源</a>
+        </nav>
+        <div class="tools">
+          <label class="zone">
+            <i data-icon="globe"></i>
+            <select id="zone" aria-label="显示时区" data-label-en="Time zone">
+              <option value="Asia/Shanghai" data-en="Beijing time">北京时间</option>
+              <option value="America/Los_Angeles" data-en="Pacific time">太平洋时间</option>
+              <option value="UTC">UTC</option>
+            </select>
+            <i data-icon="down"></i>
+          </label>
+          <button id="language" lang="en" aria-label="Switch to English">EN</button>
+        </div>
+      </div>
+    </header>
+    <main data-page="home">
+      <div class="wrap body">
+        <div class="board-head">
+          <h1>重置时间</h1>
+          <button id="share-all" aria-label="分享全部供应商重置时间" data-label-en="Share overview" disabled>
+            <i data-icon="share"></i>
+            <span data-en="Share overview">分享总览</span>
+          </button>
+          <div class="sync">
+            <span id="health" role="status">连接数据源…</span>
+            <button
+              id="refresh"
+              aria-label="刷新动态"
+              data-label-en="Refresh updates"
+              class="icon"
+              title="刷新动态"
+              data-title-en="Refresh updates"
+            >
+              <i data-icon="refresh"></i>
+            </button>
+          </div>
+        </div>
+        <div id="notice" role="alert" hidden></div>
+        <div class="board">
+          <section id="watch" aria-label="公开额外重置时间" data-label-en="Public quota resets">
+            <div id="overview">
+              <table
+                aria-label="各供应商上次和下次公开额外重置"
+                data-label-en="Most recent and next public resets by provider"
+                aria-describedby="time-note"
+              >
+                <thead>
+                  <tr>
+                    <th scope="col" data-en="Provider">供应商</th>
+                    <th scope="col">
+                      <span>
+                        <i data-icon="history"></i>
+                        <span data-en="Last reset">上次重置</span>
+                      </span>
+                    </th>
+                    <th scope="col">
+                      <span>
+                        <i data-icon="clock"></i>
+                        <span data-en="Next reset">下次重置</span>
+                      </span>
+                    </th>
+                    <th
+                      scope="col"
+                      class="row-link"
+                      aria-label="分享重置卡片"
+                      data-label-en="Share reset card"
+                    >
+                      <span data-en="Share">分享</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="comparison"></tbody>
+              </table>
+              <p id="time-note">
+                <i data-icon="info"></i>
+                <span data-en="Times reflect public reports of extra resets. Your quota may update later.">
+                  按公开消息时间展示额外重置，实际到账时间可能不同。
+                </span>
+              </p>
+            </div>
+          </section>
+          <div class="universe">
+            <canvas id="space" aria-hidden="true"></canvas>
+            <div
+              class="planet"
+              role="img"
+              aria-label="24 小时表盘，绿色圆点表示当前时间，白色指针对应所选活动的时刻"
+              data-label-en="24-hour dial. The green dot shows the current time. The white pointer marks the selected event."
+            >
+              <canvas id="earth" width="2000" height="960"></canvas>
+              <svg id="dial" viewBox="0 0 1000 480" aria-hidden="true"></svg>
+            </div>
+            <div class="mast">
+              <section class="countdown" aria-label="活动倒计时" data-label-en="Event countdown">
+                <div class="count-tools">
+                  <span class="kicker">
+                    <i data-icon="timer"></i>
+                    <span id="count-title">活动倒计时</span>
+                  </span>
+                </div>
+                <div class="time-display">
+                  <span id="days-left" hidden></span>
+                  <div id="counter" role="timer"></div>
+                </div>
+                <div
+                  id="agenda"
+                  role="group"
+                  aria-label="按时间排列的活动"
+                  data-label-en="Events in chronological order"
+                ></div>
+              </section>
+              <div class="dial-caption">
+                <span id="local"></span>
+                <span id="moment"></span>
+              </div>
+            </div>
+          </div>
+          <aside id="sidebar">
+            <section id="history" aria-label="近 30 天动态" data-label-en="Last 30 days"></section>
+          </aside>
+        </div>
+        <div id="filters" hidden>
+          <div class="section-heading">
+            <h2>活动记录</h2>
+            <span id="total"></span>
+          </div>
+          <div class="inputs">
+            <label class="control search">
+              <i data-icon="search"></i>
+              <input
+                type="search"
+                id="query"
+                placeholder="搜索动态"
+                data-placeholder-en="Search"
+                aria-label="搜索动态"
+                data-label-en="Search updates"
+              />
+              <kbd>/</kbd>
+            </label>
+            <label class="control">
+              <select id="provider" aria-label="筛选产品" data-label-en="Filter by provider"></select>
+              <i data-icon="down"></i>
+            </label>
+            <label class="control">
+              <i data-icon="filter"></i>
+              <select id="kind" aria-label="筛选活动类型" data-label-en="Filter by event type"></select>
+              <i data-icon="down"></i>
+            </label>
+          </div>
+        </div>
+        <div class="layout">
+          <section id="content" aria-label="活动内容" data-label-en="Updates">
+            <div class="message">正在加载动态…</div>
+          </section>
+        </div>
+        <footer>
+          <div data-en="Reset Radar · Public events only. Check your account for actual availability.">
+            重置了没 · Reset Radar · 仅追踪公开活动，实际到账以账户为准
+          </div>
+          <div id="credit"></div>
+          <a href="/earth/NOTICE.txt" target="_blank" rel="noopener">
+            Earth imagery · NASA Earth Observatory
+          </a>
+        </footer>
+      </div>
+    </main>
+    <dialog id="detail" aria-label="活动详情" data-label-en="Event details">
+      <button class="icon close" data-close aria-label="关闭" data-label-en="Close">
+        <i data-icon="x"></i>
+      </button>
+      <div id="detailBody"></div>
+    </dialog>
+    <dialog id="share-dialog" aria-labelledby="share-heading">
+      <form method="dialog">
+        <h2 id="share-heading" data-en="Share card">分享卡片</h2>
+        <button class="icon" aria-label="关闭分享" data-label-en="Close share dialog">
+          <i data-icon="x"></i>
+        </button>
+      </form>
+      <canvas id="share-image" role="img" width="1080" height="1350" hidden></canvas>
+      <div class="share-actions">
+        <button id="copy-text">
+          <i data-icon="copy"></i>
+          <span data-en="Copy text">复制文案</span>
+        </button>
+        <a id="save-image" download>
+          <i data-icon="save"></i>
+          <span data-en="Save image">保存图片</span>
+        </a>
+        <button id="send-image"></button>
+      </div>
+      <textarea
+        id="share-text"
+        readonly
+        hidden
+        aria-label="可复制的卡片文案"
+        data-label-en="Shareable text"
+      ></textarea>
+      <div id="share-result" role="status"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

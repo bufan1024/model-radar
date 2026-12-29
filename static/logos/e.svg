@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="#ceff61">
+  <title>重置了没 · 刻度</title>
+  <path d="M28 2h8l-2 5h-4Z" transform="rotate(0 32 32)"/>
+  <path d="M28 2h8l-2 6.4h-4Z" transform="rotate(25.714 32 32)"/>
+  <path d="M28 2h8l-2 7.8h-4Z" transform="rotate(51.429 32 32)"/>
+  <path d="M28 2h8l-2 9.2h-4Z" transform="rotate(77.143 32 32)"/>
+  <path d="M28 2h8l-2 10.6h-4Z" transform="rotate(102.857 32 32)"/>
+  <path d="M28 2h8l-2 12h-4Z" transform="rotate(128.571 32 32)"/>
+  <path d="M28 2h8l-2 13.4h-4Z" transform="rotate(154.286 32 32)"/>
+  <path d="M28 2h8l-2 14.8h-4Z" transform="rotate(180 32 32)"/>
+  <path d="M28 2h8l-2 16.2h-4Z" transform="rotate(205.714 32 32)"/>
+  <path d="M28 2h8l-2 17.6h-4Z" transform="rotate(231.429 32 32)"/>
+  <path d="M28 2h8l-2 19h-4Z" transform="rotate(257.143 32 32)"/>
+  <path d="M28 2h8l-2 20.4h-4Z" transform="rotate(282.857 32 32)"/>
+  <path d="M28 2h8l-2 21.8h-4Z" transform="rotate(308.571 32 32)"/>
+  <path d="M28 2h8l-2 23.2h-4Z" transform="rotate(334.286 32 32)"/>
+</svg>
