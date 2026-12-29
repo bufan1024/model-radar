@@ -1,5 +1,7 @@
 <h1 align="center">重置了没 · Reset Radar</h1>
 
+<p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
+
 <p align="center">对比 9 款 AI 产品的上次额度重置和下次预告，查看限时加量、赠送额度与重置卡到期时间。</p>
 
 <p align="center">

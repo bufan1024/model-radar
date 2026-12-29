@@ -1,0 +1,85 @@
+<h1 align="center">Reset Radar · 重置了没</h1>
+
+<p align="center"><a href="README.md">简体中文</a> · <strong>English</strong></p>
+
+<p align="center">See when nine AI products last reset their quotas and what's coming next. Track temporary boosts, bonus credits, and reset card expirations.</p>
+
+<p align="center">
+  <a href="https://bufan1024.github.io/reset-radar/"><strong>Open dashboard</strong></a> ·
+  <a href="https://bufan1024.github.io/reset-radar/#calendar">Calendar</a> ·
+  <a href="https://bufan1024.github.io/reset-radar/#sources">Sources</a> ·
+  <a href="https://github.com/bufan1024/reset-radar/actions/workflows/pages.yml">Sync history</a>
+</p>
+
+[![Reset Radar showing the last and next resets for nine AI products, an event countdown, and activity over the last 30 days](docs/images/dashboard-en.png)](https://bufan1024.github.io/reset-radar/)
+
+**When is the next Codex reset?** In the screenshot, Codex has announced a reset but hasn't specified a time (**Time TBD**). The **2d** countdown shows how long you have left to use a Codex Business reset card. Check the [live dashboard](https://bufan1024.github.io/reset-radar/) for the latest updates.
+
+## Find a reset
+
+- **Check the history.** Select a product name to see its past resets. Products with an upcoming reset appear first. Within each group, the most recent reset appears at the top.
+- **Verify a report.** Select a time or announcement to see the source and who qualifies. Reset Radar only tracks public reports. It has no access to your account, and your quota may update later.
+- **Follow a countdown.** The dashboard cycles through upcoming events. Hover over an event to show its countdown and pause the rotation. Move away to resume, or select the event for details.
+
+Reset Radar covers Codex, Claude, Antigravity, MiniMax, Grok, Kimi, Muse Code, Qwen, and GLM. If the dashboard opens in Chinese, select **EN** in the top-right corner. You can choose Beijing time, Pacific time, or UTC. Your browser remembers both preferences.
+
+## Browse by date and share an update
+
+<p align="center">
+  <a href="https://bufan1024.github.io/reset-radar/#calendar"><img src="docs/images/calendar-en.png" width="49%" alt="Event calendar with product icons on announcement dates and filters for provider and event type"></a>
+  <a href="docs/images/share-card-en.png"><img src="docs/images/share-card-en.png" width="49%" alt="MiniMax share card showing the off-peak offer window, eligible plans, and a QR code linking to the source"></a>
+</p>
+
+- **Calendar.** Select a date with product icons to read that day's updates. You can also select a bar in **Last 30 days** on the overview to jump to a date. The calendar groups reports by announcement date and excludes daily recurring offers.
+- **Share cards.** Choose **Share overview**, **Share** in a product row, or **Share this update** in the details. Copy the text or save a 1080 × 1350 PNG. Cards for a single product or update include a QR code linking to the source.
+
+## Run locally
+
+You'll need Python 3.9 or later, a system time zone database, and `curl`. The app uses the Python standard library and public feeds, so you can run it without API keys or third-party Python packages.
+
+```sh
+git clone https://github.com/bufan1024/reset-radar.git
+cd reset-radar
+python3 server.py
+```
+
+Open [http://127.0.0.1:8765/](http://127.0.0.1:8765/). To use another port, run `python3 server.py 8766`. Press `Ctrl+C` to stop the server.
+
+| Command | Purpose |
+| --- | --- |
+| `python3 -m unittest -v` | Run the offline tests |
+| `python3 build_site.py` | Fetch public data and build a static site in `.cache/site/` |
+
+## Data and updates
+
+[Live JSON](https://bufan1024.github.io/reset-radar/api/events.json) · [Deployment workflow](.github/workflows/pages.yml) · [Feed parsing and merging](feeds.py)
+
+| Version | Automatic updates | What the refresh button does |
+| --- | --- | --- |
+| Hosted | GitHub Actions is scheduled to fetch data every 10 minutes. The page checks for a new version every minute while visible. | Loads the latest data published on GitHub Pages. |
+| Local | The server fetches data every 10 minutes and caches it in `.cache/events.json`. | Requests a new fetch if at least 90 seconds have passed since the last sync. |
+
+If a source fails, the dashboard flags it and displays its last successful results when available. If every source fails or there are no usable updates, the hosted site keeps the previous version. The dashboard warns you when the last sync is more than 30 minutes old.
+
+<details>
+<summary><strong>Where does the data come from, and what counts as a reset?</strong></summary>
+
+- Reset Radar checks up to 100 recent records from each of [GPT Resets](https://gpt-resets.com/), [Claude Code Resets](https://claude-reset.com/), [Gemini Resets](https://gemini-resets.com/), [Kimi Resets](https://kimi-resets.com/), [Qwen Resets](https://qwen-resets.com/), [GLM Resets](https://glm-resets.com/), [Grok Resets](https://grok.si-resets.com/), and [Muse Code Resets](https://musecode-resets.com/). [SI Resets](https://si-resets.com/) provides scheduled resets. These sources license their data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Reset Radar filters, categorizes, and summarizes the reports and converts timestamps to your selected time zone.
+- [ResetNow RSS](https://resetnow.ai/feed.xml) adds recent reports and announcements. The fetcher updates items by GUID and keeps up to 180 days of collected RSS history. It also checks [MiniMax's official documentation](https://platform.minimax.cn/docs/m-plan/off-peak-offer.md) for off-peak offers. It does not call the X API.
+- Only direct quota resets count toward **Last reset**. Bonus credits, reset cards, and temporary boosts appear in the activity feed. Eligible RSS announcements without an exact reset time appear for up to 36 hours. If the source gives only a date, the dashboard keeps that date across time zones and leaves the time blank.
+- For each RSS report, Reset Radar looks for the closest unmatched API report about the same product and event type within six hours. Some duplicates or incorrect matches may remain. The activity count includes announcements and expiration reminders, so it can differ from the number of resets.
+
+</details>
+
+<details>
+<summary><strong>What should I check if updates are late?</strong></summary>
+
+Check the last successful sync for each feed on [Sources](https://bufan1024.github.io/reset-radar/#sources), then review the [workflow runs](https://github.com/bufan1024/reset-radar/actions/workflows/pages.yml). Maintainers can select **Run workflow** to publish manually. Pushing to `main` also triggers a deployment.
+
+[GitHub scheduled workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) may run late or skip a run during busy periods. GitHub disables scheduled workflows after 60 days of inactivity in a public repository. Select **Enable workflow** to resume them. If the Actions cache is cleared, RSS history starts rebuilding from the items still available in the feed.
+
+</details>
+
+## Credits
+
+[Product icons](static/icons/NOTICE.txt) · [NASA Earth imagery and original star fields](static/earth/NOTICE.txt) · [Archivo and IBM Plex Mono fonts](static/fonts/) · [Nayuki QR Code generator](static/vendor/qrcodegen.js)
