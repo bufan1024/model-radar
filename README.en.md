@@ -2,10 +2,11 @@
 
 <p align="center"><a href="README.md">简体中文</a> · <strong>English</strong></p>
 
-<p align="center">See when nine AI products last reset their quotas and what's coming next. Track temporary boosts, bonus credits, and reset card expirations.</p>
+<p align="center">Compare quota resets across nine AI products. Track temporary boosts, new models, and upcoming API retirements.</p>
 
 <p align="center">
   <a href="https://bufan1024.github.io/reset-radar/?lang=en"><strong>Open dashboard</strong></a> ·
+  <a href="https://bufan1024.github.io/reset-radar/?lang=en#models">Models</a> ·
   <a href="https://bufan1024.github.io/reset-radar/?lang=en#calendar">Calendar</a> ·
   <a href="https://bufan1024.github.io/reset-radar/?lang=en#sources">Sources</a> ·
   <a href="https://github.com/bufan1024/reset-radar/actions/workflows/pages.yml">Sync history</a>
@@ -26,6 +27,17 @@ Reset Radar covers Codex, Claude, Antigravity, MiniMax, Grok, Kimi, Muse Code, Q
 Times follow your device's time zone by default. Choose Beijing time, Pacific time, or UTC in the top-right menu to save a preference. Select **Local** to follow your device again. Event times reflect daylight saving rules on the date of each event.
 
 On your first direct visit, the dashboard uses whichever comes first in your browser's language preferences, Chinese or English. If neither is listed, it defaults to English. Once you choose a language, the dashboard remembers it for future direct visits. Links in this README open in English without changing your saved preference.
+
+## Track model releases and API retirements
+
+[![Model updates with a timeline of upcoming API retirements and a list of recent releases](docs/images/models-en.jpg)](https://bufan1024.github.io/reset-radar/?lang=en#models)
+
+Search [Model updates](https://bufan1024.github.io/reset-radar/?lang=en#models) by model name or ID. Select a date on the timeline to see the affected versions. Open a row for details, a copyable identifier, and links to the source.
+
+- **Releases** covers the past 180 days of first public releases with exact dates in the [Models.dev](https://github.com/anomalyco/models.dev) community catalog. Availability varies by platform. Check the provider's API ID before using a catalog entry in code.
+- **Retiring soon / Retired** lists scheduled shutdowns and the past 180 days of retirements from the [OpenAI API](https://developers.openai.com/api/docs/deprecations), [Anthropic API](https://platform.claude.com/docs/en/about-claude/model-deprecations), and [Gemini API](https://aistudio.google.com/docs/deprecations) documentation. The timeline excludes tentative dates. Each snapshot or alias has its own ID. Check the official notice for migration details.
+
+Model updates keep the source's calendar date and stay separate from quota reset counts. See the [catalog license](static/vendor/models.dev-LICENSE.txt) and [developer icon credits](static/icons/labs/NOTICE.txt).
 
 ## Browse by date and share an update
 

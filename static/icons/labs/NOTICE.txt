@@ -1,0 +1,44 @@
+Model developer icons · 模型厂商图标来源
+
+These unmodified icons identify the respective model developers or products.
+All trademarks belong to their respective owners. No endorsement is implied.
+
+openai.svg — OpenAI
+https://openai.com/
+https://openai.com/favicon.svg
+
+google.png — Google Gemini · model picker in Google Antigravity
+https://antigravity.google/docs/overview/
+https://antigravity.google/assets/image/icons/models/gemini.png
+
+deepseek.ico — DeepSeek
+https://www.deepseek.com/
+https://www.deepseek.com/favicon.ico
+
+mistral.png — Mistral AI · documentation
+https://docs.mistral.ai/
+https://docs.mistral.ai/apple-icon.png?apple-icon.3znwxtk9j_80z.png
+
+tencent.svg — Tencent Hunyuan
+https://hunyuan.tencent.com/
+https://cdn-front.hy.tencent.com/logo.svg
+
+inclusionai.ico — inclusionAI · Ant Ling
+https://www.ant-ling.com/zh/
+https://gw.alipayobjects.com/render/p/yuyan/180020010001289651/favicon.ico
+
+bytedance-seed.ico — ByteDance Seed
+https://seed.bytedance.com/en/
+https://lf3-static.bytednsdoc.com/obj/eden-cn/lapzild-tss/ljhwZthlaukjlkulzlp/favicon_1/favicon.ico
+
+nvidia.ico — NVIDIA Developer
+https://developer.nvidia.com/ai-models
+https://developer.nvidia.com/assets/favicon-81bff16cada05fcff11e5711f7e6212bdc2e0a32ee57cd640a8cf66c87a6cbe6.ico
+
+xiaomi.ico — Xiaomi MiMo
+https://mimo.xiaomi.com/
+https://cdn.cnbj1.fds.api.mi-img.com/aife/mimo-blog-fe/doc_build/mimo.ico
+
+stepfun.svg — StepFun
+https://www.stepfun.com/
+https://www.stepfun.com/step_favicon.svg

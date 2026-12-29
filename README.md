@@ -2,10 +2,11 @@
 
 <p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
 
-<p align="center">对比 9 款 AI 产品的上次额度重置和下次预告，查看限时加量、赠送额度与重置卡到期时间。</p>
+<p align="center">对比 9 款 AI 产品的额度重置时间，追踪限时加量、新模型发布和 API 下线日程。</p>
 
 <p align="center">
   <a href="https://bufan1024.github.io/reset-radar/?lang=zh"><strong>打开看板</strong></a> ·
+  <a href="https://bufan1024.github.io/reset-radar/?lang=zh#models">模型动态</a> ·
   <a href="https://bufan1024.github.io/reset-radar/?lang=zh#calendar">活动日历</a> ·
   <a href="https://bufan1024.github.io/reset-radar/?lang=zh#sources">数据来源</a> ·
   <a href="https://github.com/bufan1024/reset-radar/actions/workflows/pages.yml">同步记录</a>
@@ -26,6 +27,17 @@
 看板默认跟随设备的本地时区。右上角可以固定为北京时间、太平洋时间或 UTC，浏览器会记住你的选择。选回「本地」即可重新跟随系统。活动时间按活动当天的夏令时规则换算。
 
 首次直接打开看板时，网站会按浏览器的语言偏好顺序选择中文或英文。如果两者都不在列表中，默认显示英文。手动切换后，下次直接访问会沿用你的选择。从这份 README 打开的链接会显示中文，不影响已保存的偏好。
+
+## 查看新模型与 API 下线日程
+
+[![模型动态，顶部按日期列出近期下线日程，下方按发布时间展示模型](docs/images/models.jpg)](https://bufan1024.github.io/reset-radar/?lang=zh#models)
+
+在[模型动态](https://bufan1024.github.io/reset-radar/?lang=zh#models)里输入模型名称或 ID，也可以直接点日程上的日期，查看当天受影响的版本。点击一行可查看详情、复制标识或打开原文。
+
+- **新发布**　采用 [Models.dev](https://github.com/anomalyco/models.dev) 社区目录中的首次公开日期，展示近 180 天有完整日期的记录。不同平台的可用时间可能不同。详情中的目录 ID 用来查资料，调用时请核对平台的 API ID。
+- **即将下线 / 已下线**　读取 [OpenAI API](https://developers.openai.com/api/docs/deprecations)、[Anthropic API](https://platform.claude.com/docs/en/about-claude/model-deprecations) 和 [Gemini API](https://aistudio.google.com/docs/deprecations) 的公开文档，展示明确的下线计划及近 180 天的下线记录。只给出最早可能日期的预告不计入日程。快照和别名按 ID 单列，推荐替代以原文为准。
+
+模型动态单独统计，日期沿用来源的日历日期。发布及下线均不计入额度重置次数。参见[目录许可](static/vendor/models.dev-LICENSE.txt)和[厂商图标来源](static/icons/labs/NOTICE.txt)。
 
 ## 按日期回看，生成分享卡片
 

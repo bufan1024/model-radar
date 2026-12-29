@@ -30,9 +30,13 @@ FEEDS = {
 
 def read(url):
     # Use the OS trust store (macOS Python.org distributions may lack a CA bundle).
-    p = subprocess.run(["curl", "-q", "--silent", "--show-error", "--fail", "--location",
-                        "--proto", "=https", "--max-redirs", "3", "--max-time", "12",
-                        "--max-filesize", "3000000", url], capture_output=True, timeout=15)
+    command = ["curl", "-q", "--silent", "--show-error", "--fail", "--location",
+               "--proto", "=https", "--max-redirs", "3", "--max-time", "12",
+               "--max-filesize", "3000000", url]
+    p = subprocess.run(command, capture_output=True, timeout=15)
+    # Retry a single interrupted connection, not HTTP or certificate errors.
+    if p.returncode in (7, 18, 28, 35, 52, 56):
+        p = subprocess.run(command, capture_output=True, timeout=15)
     if p.returncode:
         raise OSError(p.stderr.decode(errors="replace").strip()[:150])
     return p.stdout.decode("utf-8-sig")

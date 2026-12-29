@@ -11,9 +11,11 @@
     <script defer src="./language.js"></script>
     <script defer src="./orbit.js"></script>
     <link rel="stylesheet" href="./share.css" />
+    <link rel="stylesheet" href="./models.css" />
     <script defer src="./vendor/qrcodegen.js"></script>
     <script defer src="./event-text.js"></script>
     <script defer src="./share.js"></script>
+    <script defer src="./models.js"></script>
     <script defer src="./app.js"></script>
   </head>
   <body>
@@ -28,6 +30,7 @@
         </a>
         <nav aria-label="主导航" data-label-en="Main navigation">
           <a href="#home" data-en="Overview">额度动态</a>
+          <a href="#models" data-en="Models">模型动态</a>
           <a href="#calendar" data-en="Calendar">活动日历</a>
           <a href="#sources" data-en="Sources">数据来源</a>
         </nav>
@@ -152,6 +155,25 @@
             <section id="history" aria-label="近 30 天动态" data-label-en="Last 30 days"></section>
           </aside>
         </div>
+        <section id="model-updates" aria-label="模型动态" data-label-en="Model updates" hidden>
+          <div id="shutdown-track"></div>
+          <div class="model-bar">
+            <div id="model-tabs" role="group" aria-label="动态类型" data-label-en="Update type"></div>
+            <div class="inputs">
+              <label class="control search">
+                <i data-icon="search"></i>
+                <input id="model-query" type="search" placeholder="搜索模型或 ID" data-placeholder-en="Model or ID"
+                  aria-label="搜索模型或 ID" data-label-en="Search models or IDs" />
+                <kbd>/</kbd>
+              </label>
+              <label class="control">
+                <select id="model-lab" aria-label="筛选厂商" data-label-en="Filter by developer"></select>
+                <i data-icon="down"></i>
+              </label>
+            </div>
+          </div>
+          <div id="model-list"></div>
+        </section>
         <div id="filters" hidden>
           <div class="section-heading">
             <h2>活动记录</h2>

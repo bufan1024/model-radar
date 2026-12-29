@@ -1,0 +1,490 @@
+/* Model activity shares the dashboard's header, filters and detail dialog. */
+#model-updates {
+  --amber: #ffc175;
+  --muted-blue: #a7b2c5;
+}
+.feed-heading {
+  margin: 26px 0 8px;
+  font-size: 18px;
+}
+#shutdown-track {
+  border: 1px solid #9cbeee33;
+  border-radius: 16px;
+  background: linear-gradient(115deg, #111820eb, #0a101ad6);
+  padding: 17px 24px 19px;
+  margin-bottom: 23px;
+}
+.track-title,
+.track-model,
+.track-date,
+.model-bar,
+#model-tabs,
+#model-tabs button,
+.model-name,
+.model-name small,
+.model-code,
+.model-note,
+.model-note button {
+  display: flex;
+  align-items: center;
+}
+.track-title {
+  gap: 8px;
+  color: var(--text);
+  font-weight: 560;
+}
+.track-title .ico {
+  color: var(--amber);
+}
+.track-dates {
+  display: grid;
+  grid-template-columns: repeat(var(--dates), minmax(0, 1fr));
+  margin-top: 12px;
+}
+.track-dates button {
+  display: grid;
+  min-width: 0;
+  gap: 11px;
+  text-align: left;
+  padding: 3px 0;
+}
+.track-date {
+  column-gap: 12px;
+  flex-wrap: wrap;
+}
+.track-date time {
+  font: 500 17px var(--mono);
+  letter-spacing: -0.6px;
+}
+.track-date small {
+  color: var(--amber);
+  font-size: 12px;
+}
+.track-line {
+  position: relative;
+  height: 1px;
+  margin-left: 5px;
+  background: #ffc17555;
+}
+.track-dates button:last-child .track-line {
+  background: linear-gradient(90deg, #ffc17555, transparent);
+}
+.track-line::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--amber);
+  background: #10151c;
+  border-radius: 50%;
+}
+.track-dates button:first-child .track-line::before,
+.track-dates button:is(:hover, [aria-pressed='true']) .track-line::before {
+  box-shadow:
+    0 0 0 4px #ffc17520,
+    0 0 15px #ffc17536;
+  background: var(--amber);
+}
+.track-model {
+  min-width: 0;
+  gap: 8px;
+  margin-right: 14px;
+  color: var(--text);
+}
+.track-model b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 500 13px var(--mono);
+}
+.track-model small {
+  color: var(--muted-blue);
+}
+.track-dates button:is(:hover, [aria-pressed='true']) time,
+.track-dates button:is(:hover, [aria-pressed='true']) b {
+  color: var(--amber);
+}
+.model-bar {
+  justify-content: space-between;
+  gap: 14px;
+  border-bottom: 1px solid var(--rule);
+  scroll-margin-top: 10px;
+}
+#model-tabs {
+  gap: 27px;
+}
+#model-tabs button {
+  position: relative;
+  gap: 8px;
+  color: var(--muted-blue);
+  padding: 10px 0 14px;
+  font-size: 17px;
+  font-weight: 600;
+}
+#model-tabs small {
+  font: 500 12px var(--mono);
+}
+#model-tabs button:hover {
+  color: white;
+}
+#model-tabs button[aria-pressed='true'] {
+  color: var(--accent);
+}
+#model-tabs button[data-model-tab='upcoming'][aria-pressed='true'] {
+  color: var(--amber);
+}
+#model-tabs button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  width: 100%;
+  height: 2px;
+  background: currentColor;
+}
+.model-bar .inputs {
+  padding-bottom: 9px;
+}
+#model-lab {
+  max-width: 180px;
+  text-overflow: ellipsis;
+}
+.model-note {
+  margin: 13px 0;
+  min-height: 22px;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--muted-blue);
+}
+.model-note button {
+  color: var(--amber);
+  font: 500 13px var(--mono);
+  gap: 5px;
+}
+.model-note .ico {
+  width: 14px;
+}
+.model-table {
+  overflow: hidden;
+  border: 1px solid #9cbeee30;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #101620f5, #0d1119f5);
+}
+.model-row {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1.45fr) minmax(145px, 0.75fr) minmax(0, 1.1fr);
+  gap: 18px;
+  align-items: center;
+  padding: 13px 24px;
+  text-align: left;
+  color: var(--text);
+  font-size: 14px;
+}
+.release .model-row {
+  grid-template-columns: minmax(0, 1.45fr) minmax(130px, 0.72fr) minmax(0, 1fr) minmax(110px, 0.54fr);
+}
+.model-keys {
+  color: var(--muted-blue);
+  font-size: 13px;
+  background: #839bce09;
+}
+.model-row + .model-row {
+  border-top: 1px solid var(--rule);
+}
+button.model-row:hover {
+  background: #a6bcdb0c;
+}
+button.model-row:focus-visible {
+  outline-offset: -3px;
+}
+.model-name {
+  min-width: 0;
+  gap: 14px;
+}
+.model-name > span:last-child {
+  min-width: 0;
+}
+.model-name strong,
+.model-heading,
+.model-code code,
+.replacement {
+  overflow-wrap: anywhere;
+}
+.model-name strong {
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+.model-row:hover strong {
+  color: var(--lime);
+}
+.model-name :is(.logo, .lab-initial) {
+  width: 30px;
+  height: 30px;
+}
+.lab-initial {
+  flex-shrink: 0;
+  background: #1b283b;
+  border: 1px solid #94b2d333;
+  border-radius: 7px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  font-weight: 650;
+}
+.model-row small {
+  font: 400 12px/1.4 var(--ui);
+  color: var(--muted-blue);
+  margin-top: 4px;
+}
+.model-name small {
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+.model-name em {
+  color: #acd788;
+  font-style: normal;
+}
+.model-name em::before {
+  content: '·';
+  margin-right: 8px;
+  color: var(--muted);
+}
+.model-date time,
+.model-context:not(.model-keys *),
+.replacement:not(.model-keys *) {
+  font: 500 14px var(--mono);
+}
+.model-date small {
+  display: block;
+}
+.upcoming .model-date small {
+  color: var(--amber);
+}
+.model-context {
+  text-align: right;
+}
+.model-inputs {
+  color: var(--muted-blue);
+}
+#model-list .pagebar {
+  border: 0;
+}
+.model-code {
+  gap: 10px;
+  margin-top: 18px;
+  color: var(--text);
+  background: #161b24;
+  padding: 5px 8px 5px 14px;
+  border-radius: 8px;
+}
+.model-code span {
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.model-code code {
+  font: 500 13px/1.6 var(--mono);
+}
+.model-code button {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+.model-copy-result {
+  color: var(--lime);
+  font-size: 12px;
+}
+
+@media (min-width: 761px) and (max-width: 990px) {
+  .head nav {
+    gap: clamp(13px, 2vw, 22px);
+  }
+  .head .tools {
+    gap: 8px;
+  }
+  .head .variant-return {
+    display: none;
+  }
+}
+@media (min-width: 761px) and (max-width: 850px) {
+  .head .zone .ico:first-child {
+    display: none;
+  }
+  .head .zone select {
+    padding-left: 0;
+  }
+  .head nav {
+    font-size: 13px;
+    left: 47%;
+  }
+}
+@media (max-width: 940px) {
+  .track-date {
+    column-gap: 7px;
+  }
+  .track-date time {
+    font-size: 15px;
+  }
+  .model-row {
+    padding-inline: 16px;
+    gap: 12px;
+  }
+  .model-name {
+    gap: 10px;
+  }
+  .model-name strong {
+    font-size: 15px;
+  }
+  .model-row .model-inputs {
+    display: none;
+  }
+  .release .model-row {
+    grid-template-columns: 1fr 133px 112px;
+  }
+  #model-tabs {
+    gap: 17px;
+  }
+  #model-tabs button {
+    font-size: 15px;
+  }
+  #model-lab {
+    max-width: 140px;
+  }
+}
+@media (max-width: 760px) {
+  .head nav {
+    gap: clamp(12px, 5vw, 28px);
+  }
+  #shutdown-track {
+    padding: 14px 15px 16px;
+    margin-bottom: 15px;
+  }
+  .track-dates {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 16px;
+  }
+  .track-dates button:nth-child(even) .track-line {
+    background: linear-gradient(90deg, #ffc17555, transparent);
+  }
+  .track-date time {
+    font-size: 14px;
+  }
+  .track-model {
+    gap: 5px;
+  }
+  .track-model b,
+  .track-date small {
+    font-size: 12px;
+  }
+  .track-model .logo {
+    width: 15px;
+    height: 15px;
+  }
+  .model-bar {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 3px;
+  }
+  .model-bar .inputs {
+    width: 100%;
+    padding-bottom: 0;
+  }
+  .model-bar .search {
+    flex: 1;
+    min-width: 0;
+  }
+  #model-tabs button {
+    padding-bottom: 10px;
+  }
+  #model-tabs {
+    gap: 22px;
+  }
+  .model-note {
+    font-size: 12px;
+    margin: 10px 0;
+  }
+}
+@media (max-width: 600px) {
+  .release .model-row,
+  .model-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 10px;
+    padding: 11px 13px;
+  }
+  .model-row .model-context,
+  .model-keys .replacement {
+    display: none;
+  }
+  .model-row > span:nth-child(2) {
+    text-align: right;
+  }
+  .model-row .replacement {
+    grid-column: 1/-1;
+  }
+  .model-row .replacement::before {
+    content: '推荐替代 · ';
+    color: var(--muted);
+  }
+  html:lang(en) .model-row .replacement::before {
+    content: 'Replace with · ';
+  }
+  .model-name :is(.logo, .lab-initial) {
+    width: 22px;
+    height: 22px;
+  }
+  .model-name {
+    gap: 9px;
+  }
+  .model-name strong {
+    font-size: 14px;
+  }
+  .model-row .replacement,
+  .model-row time,
+  .model-row small {
+    font-size: 11.5px;
+  }
+  #model-tabs {
+    justify-content: space-between;
+    gap: 6px;
+  }
+  #model-tabs button {
+    font-size: 14px;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  #model-tabs small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 400px) {
+  .head nav {
+    justify-content: space-between;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .track-date time {
+    font-size: 12px;
+  }
+  .track-model b,
+  .track-model small,
+  .track-date small {
+    font-size: 11px;
+  }
+  .track-model {
+    margin-right: 9px;
+  }
+  #model-lab {
+    max-width: 118px;
+  }
+  html:lang(en) #model-tabs button {
+    font-size: 12px;
+  }
+  .model-note {
+    font-size: 11px;
+  }
+}

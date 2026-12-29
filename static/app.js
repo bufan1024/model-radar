@@ -163,7 +163,7 @@ let data,
   selectedDay
 const limit = 12
 const view = () =>
-  ['calendar', 'sources'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home'
+  ['models', 'calendar', 'sources'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home'
 const pad = (n) => String(n).padStart(2, '0')
 const formatters = new Map()
 // Some sources publish only a calendar date. It must not shift across time zones.
@@ -261,7 +261,10 @@ function filtered() {
   )
 }
 function header() {
-  const errors = data.sources.filter((s) => s.error)
+  const modelSources = data.models?.sources || []
+  const sources =
+    view() === 'models' ? modelSources : view() === 'sources' ? [...data.sources, ...modelSources] : data.sources
+  const errors = sources.filter((s) => s.error)
   const delayed = Date.now() - Date.parse(data.checked) > 3 * data.interval * 1000
   $('#health').classList.toggle('warn', delayed || !!errors.length)
   $('#health').textContent =
@@ -273,7 +276,7 @@ function header() {
   }
   $('#notice').hidden = !errors.length && !delayed
   $('#notice').innerHTML = errors.length
-    ? esc(errors.map((s) => sourceName(s.id)).join(t('、', ', '))) +
+    ? esc(errors.map((s) => modelSources.includes(s) ? s.name : sourceName(s.id)).join(t('、', ', '))) +
       t(
         ' 同步失败，部分数据可能缺失或过期。<a href="#sources">查看详情</a>',
         ' failed to sync. Some data may be missing or out of date. <a href="#sources">View details</a>',
@@ -808,7 +811,8 @@ function sourcePage() {
   const cadence = data.readOnly
     ? t(`计划每 ${minutes} 分钟同步一次，实际时间可能延迟。刷新可查看最新发布的数据。`, `Scheduled every ${minutes} minutes. Delays are possible. Refresh to see the latest published data.`)
     : t(`每 ${minutes} 分钟自动同步。`, `Updated every ${minutes} minutes.`)
-  return `<div class="info">${cadence} ${t('各来源的记录可能重叠，首页已合并相近的同类消息。所有时间均为消息记录时间，实际到账时间以产品为准。', 'Similar reports are grouped together. Times reflect public reports. Check your account for actual availability.')}</div>
+  return `${modelUpdates.sources()}<h2 class="feed-heading">${t('额度动态', 'Quota updates')}</h2>
+    <div class="info">${cadence} ${t('各来源的记录可能重叠，首页已合并相近的同类消息。所有时间均为消息记录时间，实际到账时间以产品为准。', 'Similar reports are grouped together. Times reflect public reports. Check your account for actual availability.')}</div>
     <div class="sourcelist">${data.sources
       .map(
         (s) => `<div class="source-row">
@@ -821,6 +825,7 @@ function sourcePage() {
     <p class="info">${t(`SI Resets 及各产品的 Resets 数据源采用 ${license} 许可。本站对公开数据做了归类、摘要和时区换算，未接入个人账户。供应商图标来自 ${brands}。`, `Data from SI Resets and individual Resets feeds is licensed under ${license}. Reset Radar categorizes public announcements, summarizes them and converts times without accessing personal accounts. Product icons are from ${brands}.`)}</p>`
 }
 function detail(e) {
+  $('#detail').ariaLabel = t('活动详情', 'Event details')
   let lines = ''
   function add(key, value) {
     if (value) lines += `<div><dt>${key}</dt><dd>${esc(value)}</dd></div>`
@@ -893,6 +898,11 @@ function detail(e) {
 function render() {
   if (!data) return
   const tab = view()
+  if (!$('.variant-return')) {
+    document.title = tab === 'models'
+      ? t('重置了没 · 模型动态', 'Reset Radar · Model updates')
+      : t('重置了没 · AI 额度动态', 'Reset Radar · AI quota updates')
+  }
   $$('nav a').forEach((a) => {
     const current = a.hash === '#' + tab
     a.classList.toggle('active', current)
@@ -902,16 +912,20 @@ function render() {
   $('main').dataset.page = tab
   $('h1').textContent = {
     home: t('重置时间', 'Reset times'),
+    models: t('模型动态', 'Model updates'),
     calendar: t('活动日历', 'Event calendar'),
     sources: t('数据来源', 'Sources'),
   }[tab]
   $('#watch').hidden = tab !== 'home'
   $('#history').hidden = tab !== 'home'
-  $('#filters').hidden = tab === 'sources'
+  $('#filters').hidden = tab === 'sources' || tab === 'models'
+  $('#model-updates').hidden = tab !== 'models'
+  $('.layout').hidden = tab === 'models'
   $('.section-heading h2').textContent =
     tab === 'calendar' ? t('按日期查看', 'Browse by date') : t('最新动态', 'Latest updates')
   $('#total').hidden = tab !== 'home'
   header()
+  if (tab === 'models') return modelUpdates.render()
   if (tab === 'home') cards()
   const events = filtered()
   $('#total').textContent = events.length
@@ -940,6 +954,7 @@ async function load(refresh = false) {
     } else {
       header()
       if (view() === 'home') cards()
+      if (view() === 'models') modelUpdates.checkDate()
     }
     if (refresh && next.readOnly) {
       const checkedAt = format(Date.now(), 'long')
@@ -955,7 +970,7 @@ async function load(refresh = false) {
               '已显示缓存，距上次同步不足 ' + next.minPause + ' 秒',
               `Using cached data. Last sync was less than ${next.minPause}s ago.`,
             )
-          : next.sources.some((s) => s.error)
+          : [...next.sources, ...(next.models?.sources || [])].some((s) => s.error)
             ? t('部分来源同步失败', 'Some sources failed to sync')
             : t('同步完成', 'Updated'),
       )
@@ -995,14 +1010,15 @@ window.addEventListener('hashchange', () => {
   window.scrollTo(0, 0)
 })
 document.addEventListener('keydown', (e) => {
+  const search = view() === 'models' ? $('#model-query') : $('#query')
   if (
     e.key === '/' &&
-    !$('#filters').hidden &&
+    (!$('#filters').hidden || !$('#model-updates').hidden) &&
     !document.querySelector('dialog[open]') &&
-    e.target !== $('#query')
+    e.target !== search
   ) {
     e.preventDefault()
-    $('#query').focus()
+    search.focus()
   }
 })
 document.addEventListener('click', (e) => {

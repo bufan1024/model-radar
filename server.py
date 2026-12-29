@@ -10,7 +10,10 @@ from threading import Lock, Thread
 from time import sleep
 from urllib.parse import urlsplit
 
-from feeds import FEEDS, NAMES, fetch, merge, instant
+from feeds import FEEDS, NAMES, fetch as fetch_quota, merge, instant, read
+from model_updates import MODEL_FEEDS, fetch_models, model_payload
+
+ALL_FEEDS = {**FEEDS, **MODEL_FEEDS}
 
 ROOT = Path(__file__).resolve().parent
 CACHE = ROOT / ".cache" / "events.json"
@@ -20,6 +23,10 @@ MIN_PAUSE = 90
 
 def now():
     return datetime.now(timezone.utc)
+
+
+def fetch(feed):
+    return fetch_models(feed, read) if feed in MODEL_FEEDS else fetch_quota(feed)
 
 
 def update(feed, previous):
@@ -47,7 +54,7 @@ class Store:
             self.state = {}
 
     def age(self):
-        if FEEDS.keys() - self.state.get("snapshots", {}).keys():
+        if ALL_FEEDS.keys() - self.state.get("snapshots", {}).keys():
             return float("inf")
         last = self.state.get("checked")
         return (now() - instant(last)).total_seconds() if last else float("inf")
@@ -57,8 +64,8 @@ class Store:
             if self.age() < (MIN_PAUSE if force else INTERVAL):
                 return False
             previous = self.state.get("snapshots", {})
-            with ThreadPoolExecutor(max_workers=len(FEEDS)) as pool:
-                tasks = {f: pool.submit(update, f, previous.get(f, {})) for f in FEEDS}
+            with ThreadPoolExecutor(max_workers=len(ALL_FEEDS)) as pool:
+                tasks = {f: pool.submit(update, f, previous.get(f, {})) for f in ALL_FEEDS}
                 snapshots = {f: task.result() for f, task in tasks.items()}
             self.state = dict(checked=now().isoformat(), snapshots=snapshots)
             self.cache.parent.mkdir(parents=True, exist_ok=True)
@@ -75,12 +82,15 @@ class Store:
 
     def payload(self):
         state = self.state
+        snapshots = state.get("snapshots", {})
         sources = []
         for feed, (name, url) in FEEDS.items():
-            snapshot = state["snapshots"].get(feed, {"items": []})
+            snapshot = snapshots.get(feed, {"items": []})
             sources.append(dict(id=feed, name=name, url=url, updated=snapshot.get("updated"),
                                 count=len(snapshot["items"]), error=snapshot.get("error")))
-        return dict(events=merge(state["snapshots"]), sources=sources, providers=NAMES,
+        quota = {key: value for key, value in snapshots.items() if key in FEEDS}
+        return dict(events=merge(quota), sources=sources, providers=NAMES,
+                    models=model_payload(snapshots, now().date()),
                     checked=state.get("checked"), interval=INTERVAL, minPause=MIN_PAUSE)
 
 
