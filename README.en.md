@@ -5,16 +5,16 @@
 <p align="center">Compare quota resets across nine AI products. Track temporary boosts, new models, and upcoming API retirements.</p>
 
 <p align="center">
-  <a href="https://bufan1024.github.io/reset-radar/?lang=en"><strong>Open dashboard</strong></a> ·
-  <a href="https://bufan1024.github.io/reset-radar/?lang=en#models">Models</a> ·
-  <a href="https://bufan1024.github.io/reset-radar/?lang=en#calendar">Calendar</a> ·
-  <a href="https://bufan1024.github.io/reset-radar/?lang=en#sources">Sources</a> ·
-  <a href="https://github.com/bufan1024/reset-radar/actions/workflows/pages.yml">Sync history</a>
+  <a href="https://bufan1024.github.io/model-radar/?lang=en"><strong>Open dashboard</strong></a> ·
+  <a href="https://bufan1024.github.io/model-radar/?lang=en#models">Models</a> ·
+  <a href="https://bufan1024.github.io/model-radar/?lang=en#calendar">Calendar</a> ·
+  <a href="https://bufan1024.github.io/model-radar/?lang=en#sources">Sources</a> ·
+  <a href="https://github.com/bufan1024/model-radar/actions/workflows/pages.yml">Sync history</a>
 </p>
 
-[![Model Radar showing the last and next resets for nine AI products, an event countdown, and activity over the last 30 days](docs/images/dashboard-en.png)](https://bufan1024.github.io/reset-radar/?lang=en)
+[![Model Radar showing the last and next resets for nine AI products, an event countdown, and activity over the last 30 days](docs/images/dashboard-en.png)](https://bufan1024.github.io/model-radar/?lang=en)
 
-**When is the next Codex reset?** In the screenshot, Codex has announced a reset but hasn't specified a time (**Time TBD**). The countdown on the right shows how long you have left to use a Codex Business reset card. Check the [live dashboard](https://bufan1024.github.io/reset-radar/?lang=en) for the latest updates.
+**When is the next Codex reset?** In the screenshot, Codex has announced a reset but hasn't specified a time (**Time TBD**). The countdown on the right shows how long you have left to use a Codex Business reset card. Check the [live dashboard](https://bufan1024.github.io/model-radar/?lang=en) for the latest updates.
 
 ## Find a reset
 
@@ -30,9 +30,9 @@ On your first direct visit, the dashboard uses whichever comes first in your bro
 
 ## Track model releases and API retirements
 
-[![Model updates with a timeline of upcoming API retirements and a list of recent releases](docs/images/models-en.jpg)](https://bufan1024.github.io/reset-radar/?lang=en#models)
+[![Model updates with a timeline of upcoming API retirements and a list of recent releases](docs/images/models-en.jpg)](https://bufan1024.github.io/model-radar/?lang=en#models)
 
-Search [Model updates](https://bufan1024.github.io/reset-radar/?lang=en#models) by model name or ID. Select a date on the timeline to see the affected versions. Open a row for details, a copyable identifier, and links to the source.
+Search [Model updates](https://bufan1024.github.io/model-radar/?lang=en#models) by model name or ID. Select a date on the timeline to see the affected versions. Open a row for details, a copyable identifier, and links to the source.
 
 - **Share overview** combines the six latest releases from the past 30 days with the next four API retirement batches on one card. It includes all developers regardless of your filters and groups retirements by platform and date. Scan the QR code for the full list and migration notes.
 - **Share a single update** with the share icon on a row or **Share this update** in the details. Copy the text or save an image. Release cards show the release date and model capabilities. Retirement cards show the API, shutdown date, and suggested replacements. Scan the QR code for the model reference or official notice.
@@ -45,7 +45,7 @@ Model updates keep the source's calendar date and stay separate from quota reset
 ## Browse by date and share an update
 
 <p align="center">
-  <a href="https://bufan1024.github.io/reset-radar/?lang=en#calendar"><img src="docs/images/calendar-en.png" width="49%" alt="Event calendar with product icons on announcement dates and filters for provider and event type"></a>
+  <a href="https://bufan1024.github.io/model-radar/?lang=en#calendar"><img src="docs/images/calendar-en.png" width="49%" alt="Event calendar with product icons on announcement dates and filters for provider and event type"></a>
   <a href="docs/images/share-card-en.png"><img src="docs/images/share-card-en.png" width="49%" alt="MiniMax share card showing the off-peak offer window, eligible plans, and a QR code linking to the source"></a>
 </p>
 
@@ -57,8 +57,8 @@ Model updates keep the source's calendar date and stay separate from quota reset
 You'll need Python 3.9 or later, a system time zone database, and `curl`. The app uses the Python standard library and public feeds, so you can run it without API keys or third-party Python packages.
 
 ```sh
-git clone https://github.com/bufan1024/reset-radar.git
-cd reset-radar
+git clone https://github.com/bufan1024/model-radar.git
+cd model-radar
 python3 server.py
 ```
 
@@ -71,7 +71,7 @@ Open [http://127.0.0.1:8765/?lang=en](http://127.0.0.1:8765/?lang=en). To use an
 
 ## Data and updates
 
-[Live JSON](https://bufan1024.github.io/reset-radar/api/events.json) · [Timer](.github/workflows/timer.yml) · [Deployment workflow](.github/workflows/pages.yml) · [Feed parsing and merging](feeds.py)
+[Live JSON](https://bufan1024.github.io/model-radar/api/events.json) · [Timer](.github/workflows/timer.yml) · [Deployment workflow](.github/workflows/pages.yml) · [Feed parsing and merging](feeds.py)
 
 | Version | Automatic updates | What the refresh button does |
 | --- | --- | --- |
@@ -93,9 +93,9 @@ If a source fails, the dashboard flags it and displays its last successful resul
 <details>
 <summary><strong>How do automatic updates work, and where can I check them?</strong></summary>
 
-1. The [timer](https://github.com/bufan1024/reset-radar/actions/workflows/timer.yml) waits 10 minutes in a GitHub environment. **Waiting** is normal and uses no runner. The timer queues the next cycle before starting the current deployment, so a failed fetch or deployment doesn't stop the timer.
-2. Look for **Timed feed update** in the [deployment history](https://github.com/bufan1024/reset-radar/actions/workflows/pages.yml). Queueing, fetching, and deployment can shift the actual interval. Pushes to `main` and manual runs of the deployment workflow also publish the site.
-3. Check [Sources](https://bufan1024.github.io/reset-radar/?lang=en#sources) for each feed's last successful sync. If the Actions cache is cleared, RSS history starts rebuilding from items still available in the feed.
+1. The [timer](https://github.com/bufan1024/model-radar/actions/workflows/timer.yml) waits 10 minutes in a GitHub environment. **Waiting** is normal and uses no runner. The timer queues the next cycle before starting the current deployment, so a failed fetch or deployment doesn't stop the timer.
+2. Look for **Timed feed update** in the [deployment history](https://github.com/bufan1024/model-radar/actions/workflows/pages.yml). Queueing, fetching, and deployment can shift the actual interval. Pushes to `main` and manual runs of the deployment workflow also publish the site.
+3. Check [Sources](https://bufan1024.github.io/model-radar/?lang=en#sources) for each feed's last successful sync. If the Actions cache is cleared, RSS history starts rebuilding from items still available in the feed.
 
 **Maintainer setup** — Choose GitHub Actions as the Pages source in a public repository. Create the `reset-radar-timer` environment, allow the `main` branch, and set **Wait timer** to 10 minutes. Set the repository Actions variable `RESET_RADAR_TIMER` to `enabled`, then select **Run workflow** on the timer once. If fewer than 600 seconds have elapsed, the timer stops to prevent rapid repeat runs.
 

@@ -423,7 +423,7 @@ const modelUpdates = (() => {
         : t('下线按平台和日期合并，ID 数含快照和别名。', 'ID counts include snapshots and aliases.')
     const dashboard = new URL(
       './',
-      location.protocol === 'https:' ? location.href : 'https://bufan1024.github.io/reset-radar/',
+      location.protocol === 'https:' ? location.href : 'https://bufan1024.github.io/model-radar/',
     )
     dashboard.searchParams.set('lang', english ? 'en' : 'zh')
     dashboard.hash = 'models'

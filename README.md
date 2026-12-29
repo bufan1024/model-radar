@@ -5,16 +5,16 @@
 <p align="center">对比 9 款 AI 产品的额度重置时间，追踪限时加量、新模型发布和 API 下线日程。</p>
 
 <p align="center">
-  <a href="https://bufan1024.github.io/reset-radar/?lang=zh"><strong>打开看板</strong></a> ·
-  <a href="https://bufan1024.github.io/reset-radar/?lang=zh#models">模型动态</a> ·
-  <a href="https://bufan1024.github.io/reset-radar/?lang=zh#calendar">活动日历</a> ·
-  <a href="https://bufan1024.github.io/reset-radar/?lang=zh#sources">数据来源</a> ·
-  <a href="https://github.com/bufan1024/reset-radar/actions/workflows/pages.yml">同步记录</a>
+  <a href="https://bufan1024.github.io/model-radar/?lang=zh"><strong>打开看板</strong></a> ·
+  <a href="https://bufan1024.github.io/model-radar/?lang=zh#models">模型动态</a> ·
+  <a href="https://bufan1024.github.io/model-radar/?lang=zh#calendar">活动日历</a> ·
+  <a href="https://bufan1024.github.io/model-radar/?lang=zh#sources">数据来源</a> ·
+  <a href="https://github.com/bufan1024/model-radar/actions/workflows/pages.yml">同步记录</a>
 </p>
 
-[![模型雷达首页，左侧对比九款产品的重置时间，右侧展示活动倒计时和近 30 天动态](docs/images/dashboard.png)](https://bufan1024.github.io/reset-radar/?lang=zh)
+[![模型雷达首页，左侧对比九款产品的重置时间，右侧展示活动倒计时和近 30 天动态](docs/images/dashboard.png)](https://bufan1024.github.io/model-radar/?lang=zh)
 
-**上图中，Codex 下次什么时候重置？** 左侧「已预告」表示已有重置计划，具体时间还没公布。右侧倒计时显示 Business 重置卡的剩余有效期。截图仅作示例，最新状态请看[线上看板](https://bufan1024.github.io/reset-radar/?lang=zh)。
+**上图中，Codex 下次什么时候重置？** 左侧「已预告」表示已有重置计划，具体时间还没公布。右侧倒计时显示 Business 重置卡的剩余有效期。截图仅作示例，最新状态请看[线上看板](https://bufan1024.github.io/model-radar/?lang=zh)。
 
 ## 查看重置记录与预告
 
@@ -30,9 +30,9 @@
 
 ## 查看新模型与 API 下线日程
 
-[![模型动态，顶部按日期列出近期下线日程，下方按发布时间展示模型](docs/images/models.jpg)](https://bufan1024.github.io/reset-radar/?lang=zh#models)
+[![模型动态，顶部按日期列出近期下线日程，下方按发布时间展示模型](docs/images/models.jpg)](https://bufan1024.github.io/model-radar/?lang=zh#models)
 
-在[模型动态](https://bufan1024.github.io/reset-radar/?lang=zh#models)里输入模型名称或 ID，也可以直接点日程上的日期，查看当天受影响的版本。点击一行可查看详情、复制标识或打开原文。
+在[模型动态](https://bufan1024.github.io/model-radar/?lang=zh#models)里输入模型名称或 ID，也可以直接点日程上的日期，查看当天受影响的版本。点击一行可查看详情、复制标识或打开原文。
 
 - **分享总览**　把近 30 天最新的 6 款模型和接下来 4 批 API 下线日程放在一张卡片上。总览不受搜索和筛选影响，下线按平台与日期合并。扫码可查看完整列表和迁移建议。
 - **分享单条**　点击模型行右侧的分享图标，或在详情里选择「分享这条动态」，即可复制文案或保存图片。发布卡标出发布日期和模型能力，下线卡标出 API、下线日期和公告推荐的替代方案。扫码可以查看对应的模型资料或官方公告。
@@ -45,7 +45,7 @@
 ## 按日期回看，生成分享卡片
 
 <p align="center">
-  <a href="https://bufan1024.github.io/reset-radar/?lang=zh#calendar"><img src="docs/images/calendar.png" width="49%" alt="活动日历按消息日期展示产品图标，支持搜索和筛选"></a>
+  <a href="https://bufan1024.github.io/model-radar/?lang=zh#calendar"><img src="docs/images/calendar.png" width="49%" alt="活动日历按消息日期展示产品图标，支持搜索和筛选"></a>
   <a href="docs/images/share-card.png"><img src="docs/images/share-card.png" width="49%" alt="MiniMax 闲时双倍额度分享卡片，包含优惠时段、适用套餐和来源二维码"></a>
 </p>
 
@@ -57,8 +57,8 @@
 需要 Python 3.9 或更高版本、系统时区数据库和 `curl`。无需 API 密钥，也无需安装第三方 Python 包。
 
 ```sh
-git clone https://github.com/bufan1024/reset-radar.git
-cd reset-radar
+git clone https://github.com/bufan1024/model-radar.git
+cd model-radar
 python3 server.py
 ```
 
@@ -71,7 +71,7 @@ python3 server.py
 
 ## 数据与更新
 
-[线上数据 JSON](https://bufan1024.github.io/reset-radar/api/events.json) · [定时器](.github/workflows/timer.yml) · [发布工作流](.github/workflows/pages.yml) · [抓取与合并逻辑](feeds.py)
+[线上数据 JSON](https://bufan1024.github.io/model-radar/api/events.json) · [定时器](.github/workflows/timer.yml) · [发布工作流](.github/workflows/pages.yml) · [抓取与合并逻辑](feeds.py)
 
 | 版本 | 自动更新 | 点击刷新 |
 | --- | --- | --- |
@@ -93,9 +93,9 @@ python3 server.py
 <details>
 <summary><strong>定时更新如何运行？在哪里查看记录？</strong></summary>
 
-1. [定时器](https://github.com/bufan1024/reset-radar/actions/workflows/timer.yml) 在 GitHub 环境中等待 10 分钟。**Waiting** 是正常状态，等待期间不占用运行器。计时结束后，它先安排下一轮，再启动本轮发布。抓取或发布失败不会打断下一轮计时。
-2. [发布记录](https://github.com/bufan1024/reset-radar/actions/workflows/pages.yml) 中的 **Timed feed update** 由定时器触发。排队、抓取和部署需要时间，实际间隔会有浮动。推送到 `main` 或手动运行发布工作流也会更新网站。
-3. [数据来源](https://bufan1024.github.io/reset-radar/?lang=zh#sources) 显示各来源上次成功的时间。如果 Actions 缓存被清理，RSS 历史会从上游仍提供的消息重新积累。
+1. [定时器](https://github.com/bufan1024/model-radar/actions/workflows/timer.yml) 在 GitHub 环境中等待 10 分钟。**Waiting** 是正常状态，等待期间不占用运行器。计时结束后，它先安排下一轮，再启动本轮发布。抓取或发布失败不会打断下一轮计时。
+2. [发布记录](https://github.com/bufan1024/model-radar/actions/workflows/pages.yml) 中的 **Timed feed update** 由定时器触发。排队、抓取和部署需要时间，实际间隔会有浮动。推送到 `main` 或手动运行发布工作流也会更新网站。
+3. [数据来源](https://bufan1024.github.io/model-radar/?lang=zh#sources) 显示各来源上次成功的时间。如果 Actions 缓存被清理，RSS 历史会从上游仍提供的消息重新积累。
 
 **维护者配置**　在公开仓库启用 GitHub Pages 的 GitHub Actions 发布方式。创建 `reset-radar-timer` 环境，允许 `main` 分支，设置 **Wait timer** 为 10 分钟。将仓库的 Actions 变量 `RESET_RADAR_TIMER` 设为 `enabled`，在定时器工作流点击 **Run workflow** 启动一次。计时不足 600 秒会停止，防止误配置造成连续触发。
 
