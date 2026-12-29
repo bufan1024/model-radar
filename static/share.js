@@ -220,15 +220,15 @@ function drawOverview(m, label, block) {
   label('SI Resets · ResetNow · NASA', 504, 646, 12, muted, 500, 255, 'right')
 }
 
-function sourceCode(ctx, url) {
+function sourceCode(ctx, url, topEdge = 1046, size = 204) {
   const qr = qrcodegen.QrCode.encodeText(url, qrcodegen.QrCode.Ecc.MEDIUM)
-  const step = Math.floor(204 / (qr.size + 8))
+  const step = Math.floor(size / (qr.size + 8))
   if (step < 1) throw new Error(t('链接过长', 'The source link is too long for a QR code.'))
   const side = (qr.size + 8) * step
   ctx.save()
   ctx.resetTransform()
   const left = 72,
-    top = 1046 + Math.floor((204 - side) / 2)
+    top = topEdge + Math.floor((size - side) / 2)
   ctx.fillStyle = '#fff'
   ctx.fillRect(left, top, side, side)
   ctx.fillStyle = '#05070a'
@@ -237,6 +237,79 @@ function sourceCode(ctx, url) {
       if (qr.getModule(x, y)) ctx.fillRect(left + (x + 4) * step, top + (y + 4) * step, step, step)
     }
   ctx.restore()
+}
+
+async function drawModelOverview(m, g, label, block) {
+  const logos = new Map()
+  await Promise.all(
+    [...m.icons].map(async ([lab, src]) => {
+      if (!src) return
+      const image = new Image()
+      image.src = src
+      try {
+        await image.decode()
+        logos.set(lab, image)
+      } catch {
+        // A missing logo gets the same initial as the dashboard.
+      }
+    }),
+  )
+  const muted = '#aeb9ca'
+  const green = '#ceff61'
+  const amber = '#ffc175'
+  const line = '#2b3340'
+  const mono = 'Plex,monospace'
+  const date = (s) => s.replaceAll('-', '.')
+  function emblem(lab, center) {
+    const logo = logos.get(lab)
+    if (logo) g.drawImage(logo, 36, center - 10, 20, 20)
+    else {
+      block(36, center - 10, 20, 20, '#1b283b')
+      label(lab[0].toUpperCase(), 46, center + 5, 13, '#c1d0e4', 600, 18, 'center')
+    }
+  }
+  label(t('更新于 ', 'Updated ') + date(m.checked), 504, 50, 14, muted, 500, 235, 'right')
+  label(m.name, 34, 107, 34, '#f5f8fb', 680, 394)
+  m.sections.forEach(({ title, summary, rows, empty }, i) => {
+    const accent = i ? amber : green
+    const y = i ? 367 : 148
+    const top = y + 12
+    const height = i ? 176 : 180
+    g.fillStyle = accent
+    g.beginPath()
+    g.arc(41, y - 6, 4.5, 0, 2 * Math.PI)
+    g.fill()
+    label(title, 55, y, 18, accent, 630, 229)
+    label(summary, 504, y, 14, muted, 500, 213, 'right')
+    block(36, top, 468, 1, line)
+    if (!rows.length) label(empty, 36, top + height / 2, 16, muted)
+    const step = Math.min(i ? 58 : 42, height / rows.length)
+    rows.forEach(({ lab, name, subtitle, date: day }, index) => {
+      const center = top + height / 2 + (index - (rows.length - 1) / 2) * step
+      emblem(lab, center)
+      if (i) {
+        label(name, 66, center - 2, 16, '#f5f8fb', 600, 319)
+        label(subtitle, 66, center + 14, 12.5, muted, 500, 319)
+      } else {
+        label(name, 66, center + 6, 16.5, '#f5f8fb', 600, 225)
+        label(subtitle, 385, center + 5, 13, muted, 500, 86, 'right')
+      }
+      label(date(day), 504, center + 5, 15, accent, 500, 108, 'right', mono)
+    })
+  })
+  block(36, 556, 468, 1, line)
+  sourceCode(g, m.dashboard, 1132, 178)
+  label(
+    t('扫码查看完整列表与迁移建议', 'Scan for all models and migration notes'),
+    139,
+    590,
+    16.5,
+    '#f5f8fb',
+    600,
+    365,
+  )
+  label(m.note, 139, 616, 14, muted, 500, 365)
+  label('Models.dev  ·  ' + t('厂商公告', 'API notices') + '  ·  NASA', 139, 642, 12.5, muted)
 }
 
 // Release and retirement dates are date-only. Lay out the source month in UTC
@@ -332,7 +405,7 @@ async function makeShareImage(m) {
   const g = canvas.getContext('2d')
   const mark = $('.brand img')
   await Promise.all([document.fonts.ready, mark.decode()])
-  if (m.model) {
+  if (m.model || m.provider === 'model-overview') {
     await document.fonts.load('500 14px Plex')
     if (m.emblem)
       await m.emblem.decode().catch(() => {
@@ -381,7 +454,7 @@ async function makeShareImage(m) {
   shade.addColorStop(0, '#090c11')
   shade.addColorStop(1, '#090c1100')
   block(0, 0, 540, 237, shade)
-  const base = m.provider === 'overview' ? 162 : 237
+  const base = m.provider === 'overview' || m.provider === 'model-overview' ? 162 : 237
   const fade = g.createLinearGradient(0, base - 87, 0, base)
   fade.addColorStop(0, '#090c1100')
   fade.addColorStop(1, '#090c11')
@@ -392,6 +465,8 @@ async function makeShareImage(m) {
   if (m.zone) label(m.zone, 504, 50, 15, gray, 500, 185, 'right')
   if (m.model) {
     drawModelCard(m, g, label, block, caption, font)
+  } else if (m.provider === 'model-overview') {
+    await drawModelOverview(m, g, label, block)
   } else if (m.provider === 'overview') {
     drawOverview(m, label, block)
   } else {

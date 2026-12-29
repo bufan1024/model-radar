@@ -56,7 +56,8 @@ const esc = (value) =>
   )
 const link = (url, label) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`
 const iconFormats = { claude: 'svg', glm: 'svg', grok: 'svg', musecode: 'ico' }
-const logo = (id) => `<img class="logo ${id}" src="./icons/official/${id}.${iconFormats[id] || 'png'}" alt="">`
+const logoPath = (id) => `./icons/official/${id}.${iconFormats[id] || 'png'}`
+const logo = (id) => `<img class="logo ${id}" src="${logoPath(id)}" alt="">`
 const badge = (kind) =>
   `<span class="tag ${kind === 'card' ? 'ticket' : kind}">${icon(kind)}${kinds[kind]}</span>`
 const options = (all, labels) =>
@@ -368,7 +369,6 @@ function orderedPairs(now) {
 }
 function overview() {
   const now = Date.now()
-  $('#share-all').disabled = false
   const body = orderedPairs(now)
     .map(({ provider, name, last, next }) => {
       const historyLabel = t(`查看 ${name} 的重置记录`, `View ${name} reset history`)
@@ -910,6 +910,11 @@ function render() {
     else a.removeAttribute('aria-current')
   })
   $('main').dataset.page = tab
+  const shareAll = $('#share-all')
+  shareAll.disabled = tab === 'models' ? !data.models : tab !== 'home'
+  shareAll.ariaLabel = tab === 'models'
+    ? t('分享模型动态总览', 'Share model overview')
+    : t('分享全部供应商重置时间', 'Share overview')
   $('h1').textContent = {
     home: t('重置时间', 'Reset times'),
     models: t('模型动态', 'Model updates'),
@@ -1030,7 +1035,9 @@ document.addEventListener('click', (e) => {
   }
   if (!target || !data) return
   const d = target.dataset
-  if (target.id === 'share-all') openShareCard('overview')
+  if (target.id === 'share-all') {
+    return view() === 'models' ? modelUpdates.shareOverview() : openShareCard('overview')
+  }
   if (d.share) openShareCard(d.share)
   if (d.resets) {
     $('#query').value = ''

@@ -55,9 +55,13 @@ const modelUpdates = (() => {
   }
   const labName = (id) =>
     Object.hasOwn(labs, id) ? labs[id] : id.replace(/(^|-)\w/g, (s) => s.toUpperCase()).replaceAll('-', ' ')
+  function labIcon(id) {
+    if (Object.hasOwn(existing, id)) return logoPath(existing[id])
+    return Object.hasOwn(files, id) ? `./icons/labs/${id}.${files[id]}` : ''
+  }
   function mark(id) {
-    if (Object.hasOwn(existing, id)) return logo(existing[id])
-    if (Object.hasOwn(files, id)) return `<img class="logo" alt="" src="./icons/labs/${id}.${files[id]}">`
+    const src = labIcon(id)
+    if (src) return `<img class="logo" alt="" src="${src}">`
     return `<span class="lab-initial" aria-hidden="true">${esc(id[0].toUpperCase())}</span>`
   }
   const modes = (list) =>
@@ -337,6 +341,118 @@ const modelUpdates = (() => {
     })
   }
 
+  // A snapshot may share its shutdown date with its base ID. Keep the full
+  // dated ID whenever the base isn't explicitly listed in the same batch.
+  function batchTitle(ids) {
+    const names = [...ids].filter((id) => {
+      const base = id.replace(/-\d{4}-?\d{2}-?\d{2}$/, '')
+      return base === id || !ids.has(base)
+    })
+    let title = names[0]
+    for (const name of names.slice(1)) {
+      const next = title + ' / ' + name
+      if (next.length > 37) return title + ' …'
+      title = next
+    }
+    return title
+  }
+
+  function shareOverview() {
+    // Always summarize the full dataset, independent of the active tab or filters.
+    const { releases, retirements, sources } = data.models
+    const now = Date.now()
+    const end = format(now)
+    const start = new Date(Date.parse(end) - 29 * 86400000).toISOString().slice(0, 10)
+    const recent = releases
+      .filter((m) => m.date >= start && m.date <= end)
+      .sort((a, b) => b.date.localeCompare(a.date))
+    const batches = new Map()
+    for (const m of retirements) {
+      if (m.date < end) continue
+      const key = m.date + '/' + m.platform
+      if (!batches.has(key))
+        batches.set(key, { date: m.date, platform: m.platform, lab: m.lab, ids: new Set() })
+      batches.get(key).ids.add(m.id)
+    }
+    const latest = recent.slice(0, 6).map((m) => ({
+      lab: m.lab,
+      date: m.date,
+      name: m.name,
+      subtitle: labName(m.lab),
+    }))
+    const upcoming = [...batches.values()]
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .slice(0, 4)
+      .map(({ date, platform, lab, ids }) => ({
+        lab,
+        date,
+        name: batchTitle(ids),
+        subtitle: platform + ' · ' + t(ids.size + ' 个 ID', ids.size + (ids.size === 1 ? ' ID' : ' IDs')),
+      }))
+    const sections = [
+      {
+        title: t('近期发布', 'Recent releases'),
+        summary:
+          recent.length > latest.length
+            ? t(
+                `近 30 天共 ${recent.length} 款 · 最新 ${latest.length} 款`,
+                `Last 30 days · Latest ${latest.length} of ${recent.length}`,
+              )
+            : t('近 30 天', 'Last 30 days'),
+        rows: latest,
+        empty: t('近 30 天暂无发布记录', 'No releases recorded in the last 30 days.'),
+      },
+      {
+        title: t('即将下线', 'Upcoming retirements'),
+        summary:
+          batches.size > upcoming.length
+            ? t(
+                `最近 ${upcoming.length} 批 · 共 ${batches.size} 批`,
+                `Next ${upcoming.length} of ${batches.size} batches`,
+              )
+            : t('按平台和日期分组', 'By platform and date'),
+        rows: upcoming,
+        empty: t('暂无已确定的下线日程', 'No confirmed retirement dates.'),
+      },
+    ]
+    const name = t('模型动态速览', 'Model roundup')
+    const checked = format(data.checked)
+    const note =
+      sources.some((s) => s.error) || now - Date.parse(data.checked) > 3 * data.interval * 1000
+        ? t('部分数据可能过期，请查看最新来源。', 'Updates may be delayed. Check the sources.')
+        : t('下线按平台和日期合并，ID 数含快照和别名。', 'ID counts include snapshots and aliases.')
+    const dashboard = new URL(
+      './',
+      location.protocol === 'https:' ? location.href : 'https://bufan1024.github.io/reset-radar/',
+    )
+    dashboard.searchParams.set('lang', english ? 'en' : 'zh')
+    dashboard.hash = 'models'
+    const text = [
+      t('重置了没 · ', 'Reset Radar · ') + name + ' · ' + checked,
+      ...sections.flatMap(({ title, summary, rows, empty }) => [
+        '',
+        title + ' · ' + summary,
+        ...(rows.length ? rows.map((row) => `${row.date}  ${row.name} (${row.subtitle})`) : [empty]),
+      ]),
+      '',
+      note,
+      dashboard.href,
+    ].join('\n')
+    const icons = new Map([...latest, ...upcoming].map(({ lab }) => [lab, labIcon(lab)]))
+    return showShareCard({
+      provider: 'model-overview',
+      name,
+      sections,
+      icons,
+      checked,
+      note,
+      text,
+      dashboard: dashboard.href,
+      filename: 'model-overview-' + checked,
+      heading: t('分享模型动态总览', 'Share model overview'),
+    })
+  }
+
   function detail(m) {
     const info = describe(m)
     const { fields, refs, status, issuer, idLabel, note } = info
@@ -433,6 +549,7 @@ const modelUpdates = (() => {
   return {
     render,
     sources,
+    shareOverview,
     checkDate: () => {
       if (today !== format(Date.now())) render()
     },

@@ -34,7 +34,8 @@ On your first direct visit, the dashboard uses whichever comes first in your bro
 
 Search [Model updates](https://bufan1024.github.io/reset-radar/?lang=en#models) by model name or ID. Select a date on the timeline to see the affected versions. Open a row for details, a copyable identifier, and links to the source.
 
-Use the share icon on a row or **Share this update** in the details to copy the text or save an image. Release cards show the release date and model capabilities. Retirement cards show the API, shutdown date, and suggested replacements. Scan the QR code for the model reference or official notice.
+- **Share overview** combines the six latest releases from the past 30 days with the next four API retirement batches on one card. It includes all developers regardless of your filters and groups retirements by platform and date. Scan the QR code for the full list and migration notes.
+- **Share a single update** with the share icon on a row or **Share this update** in the details. Copy the text or save an image. Release cards show the release date and model capabilities. Retirement cards show the API, shutdown date, and suggested replacements. Scan the QR code for the model reference or official notice.
 
 - **Releases** covers the past 180 days of first public releases with exact dates in the [Models.dev](https://github.com/anomalyco/models.dev) community catalog. Availability varies by platform. Check the provider's API ID before using a catalog entry in code.
 - **Retiring soon / Retired** lists scheduled shutdowns and the past 180 days of retirements from the [OpenAI API](https://developers.openai.com/api/docs/deprecations), [Anthropic API](https://platform.claude.com/docs/en/about-claude/model-deprecations), and [Gemini API](https://aistudio.google.com/docs/deprecations) documentation. The timeline excludes tentative dates. Each snapshot or alias has its own ID. Check the official notice for migration details.

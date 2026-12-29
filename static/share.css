@@ -210,7 +210,7 @@
   width: 15px;
   height: 15px;
 }
-main:not([data-page='home']) #share-all {
+main:not([data-page='home'], [data-page='models']) #share-all {
   display: none;
 }
 @media (max-width: 560px) {
@@ -238,6 +238,19 @@ main:not([data-page='home']) #share-all {
   }
 }
 @media (max-width: 370px) {
+  main[data-page='models'] #share-all span {
+    display: none;
+  }
+  main[data-page='models'] #share-all {
+    width: 30px;
+    height: 30px;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  html:lang(en) main[data-page='models'] .board-head h1 {
+    font-size: 18px;
+    white-space: nowrap;
+  }
   #share-all {
     font-size: 11px;
     gap: 3px;

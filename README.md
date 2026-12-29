@@ -34,7 +34,8 @@
 
 在[模型动态](https://bufan1024.github.io/reset-radar/?lang=zh#models)里输入模型名称或 ID，也可以直接点日程上的日期，查看当天受影响的版本。点击一行可查看详情、复制标识或打开原文。
 
-点击模型行右侧的分享图标，或在详情里选择「分享这条动态」，即可复制文案或保存图片。发布卡标出发布日期和模型能力，下线卡标出 API、下线日期和公告推荐的替代方案。扫码可以查看对应的模型资料或官方公告。
+- **分享总览**　把近 30 天最新的 6 款模型和接下来 4 批 API 下线日程放在一张卡片上。总览不受搜索和筛选影响，下线按平台与日期合并。扫码可查看完整列表和迁移建议。
+- **分享单条**　点击模型行右侧的分享图标，或在详情里选择「分享这条动态」，即可复制文案或保存图片。发布卡标出发布日期和模型能力，下线卡标出 API、下线日期和公告推荐的替代方案。扫码可以查看对应的模型资料或官方公告。
 
 - **新发布**　采用 [Models.dev](https://github.com/anomalyco/models.dev) 社区目录中的首次公开日期，展示近 180 天有完整日期的记录。不同平台的可用时间可能不同。详情中的目录 ID 用来查资料，调用时请核对平台的 API ID。
 - **即将下线 / 已下线**　读取 [OpenAI API](https://developers.openai.com/api/docs/deprecations)、[Anthropic API](https://platform.claude.com/docs/en/about-claude/model-deprecations) 和 [Gemini API](https://aistudio.google.com/docs/deprecations) 的公开文档，展示明确的下线计划及近 180 天的下线记录。只给出最早可能日期的预告不计入日程。快照和别名按 ID 单列，推荐替代以原文为准。
