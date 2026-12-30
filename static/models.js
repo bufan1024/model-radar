@@ -163,21 +163,28 @@ const modelUpdates = (() => {
     const exact = (m) => normalize(m.id) === term || normalize(m.name) === term
     const match = (m) =>
       (!lab.value || lab.value === m.lab) &&
-      (!term || [m.id, m.name, labName(m.lab), m.platform].some((v) => normalize(v).includes(term)))
+      (!term ||
+        [m.id, m.name, labName(m.lab), m.platform, ...(m.ids || []), ...(m.names || [])].some((v) =>
+          normalize(v).includes(term),
+        ))
     const newest = (a, b) => b.date.localeCompare(a.date)
     const sets = {
       release: catalog.releases.filter(match).sort(newest),
+      price: data.events.filter((e) => priceUpdates.isPrice(e) && match(e)).sort(priceUpdates.order),
       upcoming: catalog.retirements.filter((m) => m.date >= today && match(m)).sort((a, b) => newest(b, a)),
       retired: catalog.retirements.filter((m) => m.date < today && match(m)).sort(newest),
     }
     if (day && !sets.upcoming.some((m) => m.date === day)) day = ''
-    timeline(sets.upcoming)
-    if (findMatch && term && !sets[tab].some(exact)) {
-      tab = Object.keys(sets).find((key) => sets[key].some(exact)) || tab
+    timeline(tab === 'price' ? [] : sets.upcoming)
+    const modelTabs = ['release', 'upcoming', 'retired']
+    if (findMatch && tab !== 'price' && term && !sets[tab].some(exact)) {
+      tab = modelTabs.find((key) => sets[key].some(exact)) || tab
     }
-    if (findMatch && !sets[tab].length) tab = Object.keys(sets).find((key) => sets[key].length) || tab
+    if (findMatch && tab !== 'price' && !sets[tab].length)
+      tab = modelTabs.find((key) => sets[key].length) || tab
     const labels = {
       release: t('新发布', 'Releases'),
+      price: t('价格动态', 'Pricing'),
       upcoming: t('即将下线', 'Retiring soon'),
       retired: t('已下线', 'Retired'),
     }
@@ -196,16 +203,22 @@ const modelUpdates = (() => {
     page = Math.min(page, pages)
     const start = (page - 1) * limit
     rows = items.slice(start, start + limit)
-    const note = release
-      ? t(
-          '近 180 天 · 按首次公开日期排列，来源为 Models.dev。',
-          'Last 180 days · First public release dates from Models.dev.',
-        )
-      : (tab === 'retired' ? t('近 180 天 · ', 'Last 180 days · ') : '') +
-        t(
-          '按各 API 公布的下线日期排列，快照和别名按 ID 分列。',
-          'API shutdown dates. Snapshots and aliases are listed by ID.',
-        )
+    const tracked = catalog.sources.find((s) => s.id === 'catalog_prices')?.tracked
+    const note =
+      tab === 'price'
+        ? (tracked
+            ? t(`监测 ${tracked} 个 API 型号的标价 · `, `Monitoring ${tracked} API model IDs · `)
+            : '') + t('同一平台的相同优惠合并展示。', 'Identical offers on the same platform are grouped.')
+        : release
+          ? t(
+              '近 180 天 · 按首次公开日期排列，来源为 Models.dev。',
+              'Last 180 days · First public release dates from Models.dev.',
+            )
+          : (tab === 'retired' ? t('近 180 天 · ', 'Last 180 days · ') : '') +
+            t(
+              '按各 API 公布的下线日期排列，快照和别名按 ID 分列。',
+              'API shutdown dates. Snapshots and aliases are listed by ID.',
+            )
     const heading = `<div class="model-note">${day ? `<button data-clear-date>${day} ${icon('x')}</button>` : ''}${note}</div>`
     if (!rows.length) {
       list.innerHTML =
@@ -214,9 +227,10 @@ const modelUpdates = (() => {
         <button class="control" data-model-reset>${t('重置筛选', 'Reset filters')}</button></div>`
       return
     }
-    list.innerHTML =
-      heading +
-      `<div class="model-table ${tab}">
+    const body =
+      tab === 'price'
+        ? `<div class="price-list">${rows.map(priceUpdates.card).join('')}</div>`
+        : `<div class="model-table ${tab}">
       <div class="model-row model-keys">
         <span>${release ? t('模型 / 厂商', 'Model / developer') : t('模型 ID / 平台', 'Model ID / platform')}</span>
         <span>${release ? t('发布日期', 'Released') : t('下线日期', 'Shutdown date')}</span>
@@ -226,7 +240,11 @@ const modelUpdates = (() => {
             : `<span class="replacement">${t('推荐替代', 'Suggested replacement')}</span>`
         }
       </div><span class="model-keys share-label">${t('分享', 'Share')}</span>
-      ${rows.map(modelRow).join('')}</div>
+      ${rows.map(modelRow).join('')}</div>`
+    list.innerHTML =
+      heading +
+      body +
+      `
       <div class="pagebar"><span>${start + 1}–${start + rows.length} / ${items.length}</span><div>
         <button class="icon" data-model-page="-1" aria-label="${t('上一页', 'Previous page')}" ${page === 1 ? 'disabled' : ''}>${icon('back')}</button>
         ${page} / ${pages}
@@ -236,15 +254,20 @@ const modelUpdates = (() => {
 
   function render() {
     const catalog = data.models
+    if ((location.hash === '#prices') !== (tab === 'price')) {
+      tab = location.hash === '#prices' ? 'price' : 'release'
+      page = 1
+      day = ''
+    }
     if (!catalog) {
       $('#model-list').innerHTML =
         `<div class="message">${t('模型数据暂不可用', 'Model data unavailable')}</div>`
       return
     }
     today = format(Date.now())
-    const labs = [...new Set([...catalog.releases, ...catalog.retirements].map((m) => m.lab))].sort((a, b) =>
-      labName(a).localeCompare(labName(b)),
-    )
+    const labs = [
+      ...new Set([...catalog.releases, ...catalog.retirements, ...(catalog.prices || [])].map((m) => m.lab)),
+    ].sort((a, b) => labName(a).localeCompare(labName(b)))
     const current = lab.value
     lab.innerHTML =
       `<option value="">${t('全部厂商', 'All developers')}</option>` +
@@ -490,18 +513,28 @@ const modelUpdates = (() => {
       <div class="sourcelist">${feeds
         .map(
           (s) => `<div class="source-row">
-        <div class="symbol">${s.id === 'releases' ? icon('calendar') : mark(s.id === 'gemini_retirements' ? 'google' : s.id.split('_')[0])}</div>
+        <div class="symbol">${s.id === 'releases' ? icon('calendar') : s.id.endsWith('_prices') ? icon('price') : mark(s.id === 'gemini_retirements' ? 'google' : s.id.split('_')[0])}</div>
         <div class="source-info"><h3>${link(s.url, esc(s.name) + icon('arrow'))}</h3>
         <p>${
-          s.id === 'releases'
+          s.id === 'vertex_prices'
             ? t(
-                '模型首次公开发布日、输入类型、上下文窗口。',
-                'First release dates, input types and context windows.',
+                'Google Cloud 全球标准档优惠结束及恢复后的价格，按公告日期展示。',
+                'Google Cloud global standard rates before and after a scheduled promotion.',
               )
-            : t(
-                '近 180 天及未来的 API 下线日期、模型 ID 与推荐替代。',
-                'Past 180 days and upcoming API shutdowns, model IDs and replacements.',
-              )
+            : s.id === 'catalog_prices'
+              ? t(
+                  `追踪 ${s.tracked} 个 API 型号的文本基础价，标注首次发现变动的时间。`,
+                  `Compares base text rates for ${s.tracked} API model IDs and records when a change was first observed.`,
+                )
+              : s.id === 'releases'
+                ? t(
+                    '模型首次公开发布日、输入类型、上下文窗口。',
+                    'First release dates, input types and context windows.',
+                  )
+                : t(
+                    '近 180 天及未来的 API 下线日期、模型 ID 与推荐替代。',
+                    'Past 180 days and upcoming API shutdowns, model IDs and replacements.',
+                  )
         }</p></div>
         <span>${itemCount(s.count)}</span><div class="source-time"><b class="${s.error ? 'bad' : ''}">${s.error ? t('同步失败', 'Sync failed') : t('同步正常', 'Up to date')}</b>
         <span>${s.updated ? t('上次成功 ', 'Last sync ') + stamp(s.updated) : t('暂无缓存', 'No cached data')}</span></div></div>`,
@@ -520,6 +553,8 @@ const modelUpdates = (() => {
     const button = e.target.closest('button')
     if (!button || !data.models) return
     const d = button.dataset
+    if (d.priceDetail !== undefined) return priceUpdates.detail(rows[Number(d.priceDetail)])
+    if (d.priceShare !== undefined) return priceUpdates.share(rows[Number(d.priceShare)])
     if (d.modelShare !== undefined) {
       return share(describe(rows[Number(d.modelShare)]), button.previousElementSibling.querySelector('img'))
     }
@@ -534,17 +569,22 @@ const modelUpdates = (() => {
       day = day === d.deadline ? '' : d.deadline
       tab = 'upcoming'
     } else if (d.modelTab) {
+      if (d.modelTab !== tab && (tab === 'price' || d.modelTab === 'price')) {
+        location.hash = d.modelTab === 'price' ? 'prices' : 'models'
+      }
       tab = d.modelTab
       day = ''
     } else if ('clearDate' in d) day = ''
     else if ('modelReset' in d) {
-      tab = 'release'
+      if (tab !== 'price') tab = 'release'
       query.value = lab.value = day = ''
     } else return
     page = 1
     render()
   })
   return {
+    labName,
+    mark,
     render,
     sources,
     shareOverview,

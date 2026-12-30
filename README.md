@@ -2,11 +2,12 @@
 
 <p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
 
-<p align="center">对比 9 款 AI 产品的额度重置时间，追踪限时加量、新模型发布和 API 下线日程。</p>
+<p align="center">对比 9 款 AI 产品的额度重置时间，追踪限时加量、模型发布、API 下线与调价日程。</p>
 
 <p align="center">
   <a href="https://bufan1024.github.io/model-radar/?lang=zh"><strong>打开看板</strong></a> ·
   <a href="https://bufan1024.github.io/model-radar/?lang=zh#models">模型动态</a> ·
+  <a href="https://bufan1024.github.io/model-radar/?lang=zh#prices">价格动态</a> ·
   <a href="https://bufan1024.github.io/model-radar/?lang=zh#calendar">活动日历</a> ·
   <a href="https://bufan1024.github.io/model-radar/?lang=zh#sources">数据来源</a> ·
   <a href="https://github.com/bufan1024/model-radar/actions/workflows/pages.yml">同步记录</a>
@@ -41,6 +42,14 @@
 - **即将下线 / 已下线**　读取 [OpenAI API](https://developers.openai.com/api/docs/deprecations)、[Anthropic API](https://platform.claude.com/docs/en/about-claude/model-deprecations) 和 [Gemini API](https://aistudio.google.com/docs/deprecations) 的公开文档，展示明确的下线计划及近 180 天的下线记录。只给出最早可能日期的预告不计入日程。快照和别名按 ID 单列，推荐替代以原文为准。
 
 模型动态单独统计，日期沿用来源的日历日期。发布及下线均不计入额度重置次数。参见[目录许可](static/vendor/models.dev-LICENSE.txt)和[厂商图标来源](static/icons/labs/NOTICE.txt)。
+
+## 查看价格动态
+
+[价格动态](https://bufan1024.github.io/model-radar/?lang=zh#prices)按每百万 tokens 的美元价格，对比输入、输出和可用的缓存读取费用。点击「查看详情」可以核对原文、跳转到活动日历，也可以分享调价卡片。
+
+- [Google Cloud 价目表](https://cloud.google.com/model-garden/pricing?hl=en)列出 Gemini 3.8 Flash 和 3.7 Flash 的全球标准档价格。半价活动通过返还符合条件净消费的 50% 兑现，**2027 年 1 月 1 日**恢复标准价。官方未注明具体时刻，首页倒计时按**北京时间 16:00（UTC 08:00）估算**，随显示时区换算。两款模型在日历里合并为一条活动。
+- [Models.dev 公开目录](https://models.dev/api.json)提供 9 家 API 平台的文本基础价。首次同步建立基线，后续仅比较同一平台、同一型号、相同计费档位的标价。目录价变标注首次发现时间，实际生效时间以厂商为准。
+- 调价历史保留 180 天。来源异常时保留上次成功的数据并提示。首次抓取 Google 价格失败时使用[已核验的价目快照](data/vertex-prices.json)。清理 Actions 缓存后，目录标价会重新建立基线。
 
 ## 按日期回看，生成分享卡片
 

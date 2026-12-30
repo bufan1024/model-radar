@@ -318,13 +318,14 @@ function drawOverviewFooter(m, g, label, block) {
       ? t('扫码查看完整列表与迁移建议', 'Scan for all models and migration notes')
       : t('扫码查看最新额度动态', 'Scan for the latest quota updates'),
     139,
-    590,
+    m.reminder ? 582 : 590,
     16.5,
     '#f5f8fb',
     600,
     365,
   )
-  label(m.note, 139, 616, 14, muted, 500, 365)
+  if (m.reminder) label(m.reminder, 139, 605, 13.5, '#ffc175', 550, 365)
+  label(m.note, 139, m.reminder ? 625 : 616, m.reminder ? 12.5 : 14, muted, 500, 365)
   const credit = models
     ? 'Models.dev  ·  ' + t('厂商公告', 'API notices') + '  ·  NASA'
     : t('更新于 ', 'Updated ') + m.checked + '  ·  SI Resets · ResetNow · NASA'
@@ -353,6 +354,30 @@ function drawModelDate(g, date, accent, label) {
   }
 }
 
+// Resize short names, then break longer identifiers at a balanced separator.
+function drawShareHeadline(g, label, font, text, y, maxSize, minSize, weight) {
+  g.font = `${weight} ${maxSize}px ${font}`
+  const width = (s) => g.measureText(s).width
+  let lines = [text]
+  if (width(text) * minSize > 468 * maxSize) {
+    let widest = width(text)
+    for (const split of text.matchAll(/[-_ /]/g)) {
+      const left = text.slice(0, split.index + 1).trimEnd()
+      const right = text.slice(split.index + 1).trimStart()
+      const span = Math.max(width(left), width(right))
+      if (left && right && span < widest) {
+        lines = [left, right]
+        widest = span
+      }
+    }
+  }
+  const size = Math.min(maxSize, lines.length === 2 ? minSize : (maxSize * 468) / width(text))
+  lines.forEach((line, i) => {
+    const baseline = y + size * (0.34 + (i - (lines.length - 1) / 2) * 1.15)
+    label(line, 36, baseline, size, '#f5f8fb', weight)
+  })
+}
+
 function drawModelCard(m, g, label, block, caption, font) {
   const release = m.phase === 'release'
   const accent = { release: '#ceff61', upcoming: '#ffc175', retired: '#ffa194' }[m.phase]
@@ -360,30 +385,6 @@ function drawModelCard(m, g, label, block, caption, font) {
   const rule = '#313946'
   const mono = 'Plex,monospace'
   const [[dateLabel, date], ...facts] = m.fields
-
-  // Resize short names, then break longer identifiers at a balanced separator.
-  function headline(text, y, maxSize, minSize, weight) {
-    g.font = `${weight} ${maxSize}px ${font}`
-    const width = (s) => g.measureText(s).width
-    let lines = [text]
-    if (width(text) * minSize > 468 * maxSize) {
-      let widest = width(text)
-      for (const split of text.matchAll(/[-_ /]/g)) {
-        const left = text.slice(0, split.index + 1).trimEnd()
-        const right = text.slice(split.index + 1).trimStart()
-        const span = Math.max(width(left), width(right))
-        if (left && right && span < widest) {
-          lines = [left, right]
-          widest = span
-        }
-      }
-    }
-    const size = Math.min(maxSize, lines.length === 2 ? minSize : (maxSize * 468) / width(text))
-    lines.forEach((line, i) => {
-      const baseline = y + size * (0.34 + (i - (lines.length - 1) / 2) * 1.15)
-      label(line, 36, baseline, size, '#f5f8fb', weight)
-    })
-  }
 
   g.font = `600 15px ${font}`
   const statusWidth = g.measureText(m.status).width
@@ -394,7 +395,16 @@ function drawModelCard(m, g, label, block, caption, font) {
   g.fill()
   if (m.emblem) g.drawImage(m.emblem, 36, 88, 24, 24)
   label(m.issuer, m.emblem ? 69 : 36, 106, 18, '#e2e8f1', 580, 425)
-  headline(release ? m.name : m.model.id, release ? 154 : 167, 45, release ? 25 : 31, 680)
+  drawShareHeadline(
+    g,
+    label,
+    font,
+    release ? m.name : m.model.id,
+    release ? 154 : 167,
+    45,
+    release ? 25 : 31,
+    680,
+  )
   if (release) label(m.idLabel + '  ' + m.model.id, 36, 204, 14, '#c0ccde', 500, 468, 'left', mono)
   block(36, 226, 468, 1, rule)
   label(dateLabel, 36, 267, 16, muted)
@@ -412,10 +422,69 @@ function drawModelCard(m, g, label, block, caption, font) {
     })
   } else {
     label(t('公告推荐替代', 'Suggested replacement'), 36, 387, 16, muted)
-    headline(facts[0][1], facts[1] ? 420 : 439, 29, 21, 600)
+    drawShareHeadline(g, label, font, facts[0][1], facts[1] ? 420 : 439, 29, 21, 600)
     if (facts[1]) caption(facts[1][1], 36, 474, 14, '#ffe2be', 500, 468)
   }
   block(36, 501, 468, 1, rule)
+}
+
+function drawPriceCard(m, g, label, block, font) {
+  const { direction, platform, timing, when, unit, rows } = m.price
+  const muted = '#b2bece'
+  const mono = 'Plex,monospace'
+  const colors = { up: '#ffab88', down: '#ceff61', mixed: '#ffc175' }
+  const accent = colors[direction]
+
+  // Keep the event type and the time zone separate from the model name.
+  g.save()
+  g.translate(36, 92)
+  if (direction === 'down') g.scale(1, -1)
+  g.strokeStyle = accent
+  g.lineCap = g.lineJoin = 'round'
+  g.lineWidth = 2.4
+  g.beginPath()
+  g.moveTo(1, 6)
+  g.lineTo(9, -2)
+  g.lineTo(14, 3)
+  g.lineTo(24, -7)
+  if (direction !== 'mixed') {
+    g.lineTo(16, -7)
+    g.moveTo(24, -7)
+    g.lineTo(24, 1)
+  }
+  g.stroke()
+  g.restore()
+  label(m.type, 71, 98, 18, accent, 650, 430)
+  drawShareHeadline(g, label, font, m.name, 146, 40, 26, 690)
+  label(platform, 36, 204, 16, '#e2e8f1', 550, 301)
+  label(unit, 504, 204, 15, muted, 500, 155, 'right')
+  block(36, 221, 468, 1, '#313946')
+  label(timing, 36, 258, 16, muted, 500, 138)
+  label(when, 504, 264, 32, accent, 500, 320, 'right', mono)
+
+  label(t('计费项', 'Usage'), 36, 304, 14, muted)
+  label(t('调整前', 'Before'), 237, 304, 14, muted, 500, 94, 'right')
+  label(t('调整后', 'After'), 386, 304, 14, muted, 500, 108, 'right')
+  label(t('变动', 'Change'), 504, 304, 14, muted, 500, 99, 'right')
+  const step = 183 / rows.length
+  rows.forEach(({ label: item, before, after, delta }, i) => {
+    const top = 318 + step * i
+    const y = top + step / 2
+    const color = /^[−-]/.test(delta)
+      ? colors.down
+      : /^\+/.test(delta)
+        ? colors.up
+        : before === after
+          ? muted
+          : accent
+    block(36, top, 468, 1, '#2b3340')
+    label(item, 36, y + 6, 17, '#f5f8fb', 550, 106)
+    label(before, 237, y + 6, 19, muted, 500, 91, 'right', mono)
+    label('→', 257, y + 6, 19, muted, 500, 23, 'center')
+    label(after, 386, y + 8, rows.length === 2 ? 29 : 26, '#f5f8fb', 500, 113, 'right', mono)
+    label(delta, 504, y + 6, 18, color, 500, 106, 'right', mono)
+  })
+  block(36, 501, 468, 1, '#313946')
 }
 
 // Layout in 540 × 675 units and draw at 2× for sharing on a phone.
@@ -424,7 +493,7 @@ async function makeShareImage(m) {
   const g = canvas.getContext('2d')
   const mark = $('.brand img')
   await Promise.all([document.fonts.ready, mark.decode()])
-  if (m.model || m.provider === 'model-overview') {
+  if (m.price || m.model || m.provider === 'model-overview') {
     await document.fonts.load('500 14px Plex')
     if (m.emblem)
       await m.emblem.decode().catch(() => {
@@ -482,7 +551,9 @@ async function makeShareImage(m) {
   g.drawImage(mark, 32, 28, 31, 31)
   label(brandName(english), 71, 51, 21, white, 700)
   if (m.zone) label(m.zone, 504, 50, 15, gray, 500, 185, 'right')
-  if (m.model) {
+  if (m.price) {
+    drawPriceCard(m, g, label, block, font)
+  } else if (m.model) {
     drawModelCard(m, g, label, block, caption, font)
   } else if (m.provider === 'model-overview') {
     await drawModelOverview(m, g, label, block)
@@ -526,6 +597,11 @@ function openShareCard(provider, activity) {
 
 async function showShareCard(m) {
   if (!m) return
+  if (m.provider === 'overview' || m.provider === 'model-overview') {
+    m.reminder = priceUpdates.reminder()
+    if (m.reminder)
+      m.text = m.text.replace(m.dashboard, m.reminder + '\n' + dashboardUrl('prices') + '\n' + m.dashboard)
+  }
   const dialog = $('#share-dialog'),
     image = $('#share-image'),
     save = $('#save-image')
@@ -555,7 +631,10 @@ async function showShareCard(m) {
     const blob = await makeShareImage(m)
     const file = new File(
       [blob],
-      brandName(english).replaceAll(' ', '-') + '-' + (m.filename || m.provider + '-' + format(Date.now())) + '.png',
+      brandName(english).replaceAll(' ', '-') +
+        '-' +
+        (m.filename || m.provider + '-' + format(Date.now())) +
+        '.png',
       {
         type: blob.type,
       },

@@ -6,12 +6,16 @@ from urllib.parse import urlsplit
 
 from gemini_retirements import GEMINI_URL, fetch_gemini_retirements
 from retirements import RETIREMENTS, fetch_retirements
+from google_prices import PRICE_URL, fetch_google_prices
+from catalog_prices import CATALOG_PRICE_URL
 
 CATALOG = "https://models.dev/models.json"
 MODEL_FEEDS = {
     "releases": ("Models.dev", CATALOG),
     **RETIREMENTS,
     "gemini_retirements": ("Gemini API", GEMINI_URL),
+    "vertex_prices": ("Google Cloud · Vertex AI", PRICE_URL),
+    "catalog_prices": ("Models.dev · API", CATALOG_PRICE_URL),
 }
 HISTORY_DAYS = 180
 
@@ -66,6 +70,10 @@ def releases(raw, today):
 
 
 def fetch_models(feed, read):
+    if feed == "vertex_prices":
+        return fetch_google_prices(read)
+    if feed == "catalog_prices":
+        return read(CATALOG_PRICE_URL, max_bytes=20_000_000)
     if feed == "releases":
         return releases(read(CATALOG), datetime.now(timezone.utc).date())
     if feed == "gemini_retirements":
@@ -73,13 +81,36 @@ def fetch_models(feed, read):
     return fetch_retirements(feed, read)
 
 
+def price_schedule(items, previous, today):
+    # Retain past changes after they roll off the pricing page. A withdrawn
+    # future change must disappear, and a corrected rate must replace its row.
+    cutoff = (today - timedelta(days=HISTORY_DAYS - 1)).isoformat()
+    history = {(r["id"], r["date"]): r for r in previous.get("items", [])
+               if cutoff <= r["date"] <= today.isoformat()}
+    for row in items:
+        entry = dict(row, change="promo_end")
+        if row["id"] in {"gemini-3.8-flash", "gemini-3.7-flash"} and row["date"] == "2027-01-01":
+            # Google gives a date only. The site's reminder uses the supplied
+            # Beijing time and is deliberately separate from the official date.
+            entry["estimatedAt"] = "2027-01-01T16:00:00+08:00"
+        if row["date"] >= cutoff:
+            history[row["id"], row["date"]] = entry
+    return list(history.values())
+
+
 def model_payload(snapshots, today):
     cutoff = (today - timedelta(days=HISTORY_DAYS - 1)).isoformat()
-    result = dict(releases=[], retirements=[], sources=[])
+    result = dict(releases=[], retirements=[], prices=[], sources=[])
     for key, (name, url) in MODEL_FEEDS.items():
         source = snapshots.get(key, {})
         items = [m for m in source.get("items", []) if m["date"] >= cutoff]
-        result["releases" if key == "releases" else "retirements"].extend(items)
-        result["sources"].append(dict(id=key, name=name, url=url, updated=source.get("updated"),
-                                      error=source.get("error"), count=len(items)))
+        if key.endswith("_prices"):
+            result["prices"].extend(dict(m, feed=key) for m in items)
+        else:
+            result["releases" if key == "releases" else "retirements"].extend(items)
+        metadata = dict(id=key, name=name, url=url, updated=source.get("updated"),
+                        error=source.get("error"), count=len(items))
+        if key == "catalog_prices":
+            metadata["tracked"] = len(source.get("baseline", {}))
+        result["sources"].append(metadata)
     return result

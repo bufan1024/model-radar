@@ -11,7 +11,8 @@ from time import sleep
 from urllib.parse import urlsplit
 
 from feeds import FEEDS, NAMES, fetch as fetch_quota, merge, instant, read
-from model_updates import MODEL_FEEDS, fetch_models, model_payload
+from model_updates import MODEL_FEEDS, fetch_models, model_payload, price_schedule
+from catalog_prices import catalog_prices
 
 ALL_FEEDS = {**FEEDS, **MODEL_FEEDS}
 
@@ -30,8 +31,18 @@ def fetch(feed):
 
 
 def update(feed, previous):
+    if feed == "vertex_prices" and not previous.get("updated"):
+        # A first deployment has no Actions cache. Keep the verified snapshot
+        # available if the public price page is temporarily unreachable.
+        previous = json.loads((ROOT / "data" / "vertex-prices.json").read_text())
+        previous["items"] = price_schedule(previous["items"], {}, now().date())
     try:
         items = fetch(feed)
+        if feed == "catalog_prices":
+            observed = now().isoformat()
+            return dict(updated=observed, **catalog_prices(items, previous, observed))
+        if feed == "vertex_prices":
+            items = price_schedule(items, previous, now().date())
         if feed == "rss":
             # Retain older public announcements after they rotate out of the short feed.
             retain = now() - timedelta(days=180)
@@ -41,7 +52,8 @@ def update(feed, previous):
         return dict(updated=now().isoformat(), items=items)
     except Exception as exc:
         print("同步失败", feed, str(exc), flush=True)
-        return dict(updated=previous.get("updated"), items=previous.get("items", []), error="同步失败")
+        return {**previous, "updated": previous.get("updated"), "items": previous.get("items", []),
+                "error": "同步失败"}
 
 
 class Store:

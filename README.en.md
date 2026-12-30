@@ -2,11 +2,12 @@
 
 <p align="center"><a href="README.md">简体中文</a> · <strong>English</strong></p>
 
-<p align="center">Compare quota resets across nine AI products. Track temporary boosts, new models, and upcoming API retirements.</p>
+<p align="center">Compare quota resets across nine AI products. Track temporary boosts, new models, API retirements, and price changes.</p>
 
 <p align="center">
   <a href="https://bufan1024.github.io/model-radar/?lang=en"><strong>Open dashboard</strong></a> ·
   <a href="https://bufan1024.github.io/model-radar/?lang=en#models">Models</a> ·
+  <a href="https://bufan1024.github.io/model-radar/?lang=en#prices">Pricing</a> ·
   <a href="https://bufan1024.github.io/model-radar/?lang=en#calendar">Calendar</a> ·
   <a href="https://bufan1024.github.io/model-radar/?lang=en#sources">Sources</a> ·
   <a href="https://github.com/bufan1024/model-radar/actions/workflows/pages.yml">Sync history</a>
@@ -41,6 +42,14 @@ Search [Model updates](https://bufan1024.github.io/model-radar/?lang=en#models) 
 - **Retiring soon / Retired** lists scheduled shutdowns and the past 180 days of retirements from the [OpenAI API](https://developers.openai.com/api/docs/deprecations), [Anthropic API](https://platform.claude.com/docs/en/about-claude/model-deprecations), and [Gemini API](https://aistudio.google.com/docs/deprecations) documentation. The timeline excludes tentative dates. Each snapshot or alias has its own ID. Check the official notice for migration details.
 
 Model updates keep the source's calendar date and stay separate from quota reset counts. See the [catalog license](static/vendor/models.dev-LICENSE.txt) and [developer icon credits](static/icons/labs/NOTICE.txt).
+
+## Track API pricing
+
+[Pricing](https://bufan1024.github.io/model-radar/?lang=en#prices) compares USD rates per million tokens for input, output, and cache reads when available. Select **Details** for the source and calendar entry, or **Share** for a side-by-side price card.
+
+- [Google Cloud](https://cloud.google.com/model-garden/pricing?hl=en) lists global standard rates for Gemini 3.8 Flash and Gemini 3.7 Flash. The 50% promotion credits eligible net spend. Standard pricing resumes **January 1, 2027**. Google gives a date only. The countdown uses **16:00 Beijing time (08:00 UTC) as an estimate** and converts it to your selected time zone. Both models share one calendar entry.
+- [Models.dev](https://models.dev/api.json) supplies base text rates across nine API platforms. The first fetch establishes a baseline. Subsequent fetches compare matching IDs on the same platform and tier. A catalog change records when the dashboard first detected it. This can differ from when the provider started billing the new rate.
+- The dashboard retains changes for 180 days. Failed fetches reuse the last successful data and display a warning. The repository includes a [verified Google pricing snapshot](data/vertex-prices.json) for the initial fetch if Google is unavailable. Clearing the Actions cache resets the catalog baseline.
 
 ## Browse by date and share an update
 

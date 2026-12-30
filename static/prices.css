@@ -1,0 +1,299 @@
+/* Price notices use the same cards and date formatting as model updates. */
+:root {
+  --price-up: #ffb184;
+  --price-down: #ceff61;
+}
+.rate-up,
+.tag.price {
+  color: var(--price-up);
+}
+.rate-down {
+  color: var(--price-down);
+}
+.rate-mixed {
+  color: #ffc175;
+}
+.price-list {
+  display: grid;
+  gap: 16px;
+}
+.price-card {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  align-items: center;
+  background: linear-gradient(115deg, #111b2bee, #0c111bf5);
+  border: 1px solid #9cbeee30;
+  border-radius: 16px;
+  padding: 25px 28px;
+  gap: 32px;
+}
+.price-intro h2 {
+  margin: 14px 0 9px;
+  font-size: clamp(23px, 2.2vw, 30px);
+  overflow-wrap: anywhere;
+}
+.price-meta,
+.price-actions,
+.price-actions button,
+.price-when,
+.price-ids {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.price-meta {
+  color: var(--text);
+  font-size: 14px;
+}
+.price-meta .logo {
+  width: 21px;
+  height: 21px;
+}
+.price-meta b {
+  font-weight: 600;
+  padding-left: 10px;
+  border-left: 1px solid #ffffff33;
+}
+.price-when {
+  color: var(--muted);
+  font-size: 13px;
+}
+.price-when time {
+  font: 500 15px var(--mono);
+  color: var(--ink);
+}
+.price-actions {
+  margin-top: 22px;
+  gap: 10px;
+}
+.price-actions button {
+  height: 36px;
+  border: 1px solid #394356;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0 15px;
+}
+.price-actions button:hover {
+  border-color: var(--lime);
+}
+.price-actions button[data-price-detail] {
+  background: var(--lime);
+  color: #11180a;
+  border-color: transparent;
+}
+.price-actions button .ico {
+  width: 15px;
+  height: 15px;
+}
+.price-rates {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: right;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.price-rates th {
+  color: var(--muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.price-rates th:first-child {
+  text-align: left;
+}
+.price-rates td,
+.price-rates th {
+  padding: 11px 3px;
+}
+.price-rates tbody tr {
+  border-block: 1px solid #9cbeee24;
+}
+.price-rates td {
+  font: 500 16px var(--mono);
+  overflow-wrap: anywhere;
+}
+.price-rates td:first-of-type {
+  color: #a7b3c7;
+}
+.price-compare p {
+  margin: 12px 0 0 3px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.price-ids code {
+  padding: 3px 7px;
+  font: 500 12px/1.5 var(--mono);
+  color: var(--text);
+  background: #161b24;
+  border-radius: 5px;
+  overflow-wrap: anywhere;
+}
+#detail .price-rates td {
+  font-size: 14px;
+}
+#detail .price-rates + .hint {
+  margin: 14px 0;
+}
+#detail .price-rates thead th {
+  padding-top: 4px;
+}
+#detail:has(.price-rates) dl {
+  margin-bottom: 14px;
+}
+.calday.has-price {
+  background-color: #ffb1840c;
+}
+.calday.has-price b {
+  color: var(--price-up);
+}
+.calday.has-price b:after {
+  content: '$';
+  font-size: 11px;
+  margin-left: 6px;
+}
+#agenda:has(> :nth-child(4)) {
+  --row: 55px;
+  max-height: 232px;
+}
+#agenda:has(> :nth-child(4)) .agenda-copy {
+  gap: 2px;
+}
+#agenda:has(> :nth-child(4)) .agenda-when {
+  font-size: 13px;
+}
+#agenda .agenda-row.price small {
+  color: var(--price-up);
+}
+#model-tabs {
+  gap: 22px;
+}
+@media (max-width: 1050px) {
+  #model-tabs {
+    gap: 14px;
+  }
+  #model-tabs button {
+    font-size: 15px;
+    gap: 5px;
+  }
+  .price-card {
+    gap: 22px;
+    padding: 20px;
+  }
+}
+@media (max-width: 940px) {
+  .price-meta {
+    font-size: 12px;
+  }
+  .price-when {
+    gap: 5px;
+  }
+  .price-rates td {
+    font-size: 14px;
+  }
+  #agenda .agenda-row.price .agenda-when {
+    font-size: 12px;
+  }
+}
+@media (max-width: 870px) {
+  .model-bar {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 3px;
+  }
+  .model-bar .inputs {
+    width: 100%;
+    padding-bottom: 0;
+  }
+  .model-bar .search {
+    flex: 1;
+    min-width: 0;
+  }
+  #model-tabs {
+    justify-content: space-between;
+    gap: 6px;
+  }
+  #model-tabs button {
+    padding-bottom: 10px;
+  }
+}
+@media (max-width: 760px) {
+  .price-card {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .price-intro {
+    display: contents;
+  }
+  .price-intro h2 {
+    margin: 6px 0 0;
+  }
+  .price-actions {
+    order: 3;
+    margin-top: 10px;
+  }
+  .price-actions button {
+    justify-content: center;
+    flex: 1;
+  }
+  .price-rates {
+    font-size: 13px;
+  }
+}
+@media (max-width: 520px) {
+  #model-tabs button {
+    font-size: 13px;
+    white-space: nowrap;
+    gap: 4px;
+  }
+  #model-tabs small {
+    font-size: 10px;
+  }
+  .price-card {
+    padding: 16px 14px;
+  }
+  .price-rates td,
+  .price-rates th {
+    padding: 10px 0;
+  }
+  #detail .price-rates td,
+  .price-rates td {
+    font-size: 12px;
+  }
+  .price-when time {
+    font-size: 14px;
+  }
+  .price-when {
+    font-size: 12px;
+  }
+  #agenda:has(> :nth-child(4)) .agenda-when {
+    font-size: 12px;
+  }
+}
+@media (max-width: 425px) {
+  html:lang(en) #model-tabs small {
+    display: none;
+  }
+}
+@media (max-width: 375px) {
+  #model-tabs small {
+    display: none;
+  }
+  html:lang(en) #model-tabs button {
+    font-size: 12px;
+  }
+  .price-rates th {
+    font-size: 12px;
+  }
+  .price-card {
+    padding: 14px 12px;
+  }
+}
+@media (max-width: 350px) {
+  html:lang(en) #model-tabs button {
+    font-size: 11.5px;
+  }
+  .calday.has-price b:after {
+    display: none;
+  }
+}

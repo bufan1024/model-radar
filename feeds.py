@@ -4,6 +4,7 @@ from email.utils import parsedate_to_datetime
 import json
 import re
 import subprocess
+from time import sleep
 import xml.etree.ElementTree as ET
 from urllib.parse import quote, urlparse
 from zoneinfo import ZoneInfo
@@ -28,17 +29,20 @@ FEEDS = {
 }
 
 
-def read(url):
+def read(url, *, max_bytes=3_000_000):
     # Use the OS trust store (macOS Python.org distributions may lack a CA bundle).
     command = ["curl", "-q", "--silent", "--show-error", "--fail", "--location",
                "--proto", "=https", "--max-redirs", "3", "--max-time", "12",
-               "--max-filesize", "3000000", url]
+               "--compressed", "--max-filesize", str(max_bytes), url]
     p = subprocess.run(command, capture_output=True, timeout=15)
     # Retry a single interrupted connection, not HTTP or certificate errors.
     if p.returncode in (7, 18, 28, 35, 52, 56):
+        sleep(1)
         p = subprocess.run(command, capture_output=True, timeout=15)
     if p.returncode:
         raise OSError(p.stderr.decode(errors="replace").strip()[:150])
+    if len(p.stdout) > max_bytes:
+        raise ValueError("Feed exceeds size limit")
     return p.stdout.decode("utf-8-sig")
 
 

@@ -1,0 +1,41 @@
+{
+  "updated": "2026-12-30T08:17:23.060947+00:00",
+  "items": [
+    {
+      "id": "gemini-3.8-flash",
+      "name": "Gemini 3.8 Flash",
+      "lab": "google",
+      "platform": "Vertex AI",
+      "date": "2027-01-01",
+      "before": {
+        "input": 0.75,
+        "cache": 0.075,
+        "output": 3.75
+      },
+      "after": {
+        "input": 1.5,
+        "cache": 0.15,
+        "output": 7.5
+      },
+      "url": "https://cloud.google.com/model-garden/pricing?hl=en"
+    },
+    {
+      "id": "gemini-3.7-flash",
+      "name": "Gemini 3.7 Flash",
+      "lab": "google",
+      "platform": "Vertex AI",
+      "date": "2027-01-01",
+      "before": {
+        "input": 0.75,
+        "cache": 0.075,
+        "output": 3.75
+      },
+      "after": {
+        "input": 1.5,
+        "cache": 0.15,
+        "output": 7.5
+      },
+      "url": "https://cloud.google.com/model-garden/pricing?hl=en"
+    }
+  ]
+}

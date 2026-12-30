@@ -41,6 +41,7 @@ const paths = {
   clock: 'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM12 6.5V12l3.8 2.2',
   preview: 'M3 10v4a2 2 0 0 0 2 2h4l10 4V4L9 8H5a2 2 0 0 0-2 2Zm6-2v8m-3 0 1 5h3l-1-5m13-6v4',
   card: 'M2 6h20v4a2 2 0 0 0 0 4v4H2v-4a2 2 0 0 0 0-4ZM15 6v2m0 3v2m0 3v2',
+  price: 'M3 17l6-6 4 4 8-9m-7 0h7v7',
   boost: 'm13 2-10 12h8l-1 8 11-13h-9Z',
   gift: 'M2 8h20v4H2zM4 12v9h16v-9M12 21V8C1 8 8-4 12 8c4-12 11 0 0 0',
   rss: 'M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9M6 19a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
@@ -57,7 +58,10 @@ const esc = (value) =>
 const link = (url, label) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`
 const iconFormats = { claude: 'svg', glm: 'svg', grok: 'svg', musecode: 'ico' }
 const logoPath = (id) => `./icons/official/${id}.${iconFormats[id] || 'png'}`
-const logo = (id) => `<img class="logo ${id}" src="${logoPath(id)}" alt="">`
+const logo = (id) =>
+  id.startsWith('api-')
+    ? modelUpdates.mark(id.slice(4))
+    : `<img class="logo ${id}" src="${logoPath(id)}" alt="">`
 const badge = (kind) =>
   `<span class="tag ${kind === 'card' ? 'ticket' : kind}">${icon(kind)}${kinds[kind]}</span>`
 const options = (all, labels) =>
@@ -133,12 +137,13 @@ function applyLanguage() {
     boost: t('限时加量', 'Quota boost'),
     gift: t('赠送积分', 'Bonus credits'),
     expiry: t('到期提醒', 'Expiry notice'),
+    price: t('价格动态', 'Pricing'),
   }
   const kind = $('#kind').value,
     provider = $('#provider').value
   $('#kind').innerHTML = options(t('全部类型', 'All types'), kinds)
   $('#kind').value = kind
-  $('#provider').innerHTML = options(t('全部产品', 'All providers'), names)
+  $('#provider').innerHTML = options(t('全部产品', 'All providers'), filterProviders())
   $('#provider').value = provider
   $('#counter').removeAttribute('data-days')
   if (!data) {
@@ -163,8 +168,11 @@ let data,
   month,
   selectedDay
 const limit = 12
-const view = () =>
-  ['models', 'calendar', 'sources'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home'
+const view = () => {
+  const hash = location.hash.slice(1)
+  if (hash === 'prices') return 'models'
+  return ['models', 'calendar', 'sources'].includes(hash) ? hash : 'home'
+}
 const pad = (n) => String(n).padStart(2, '0')
 const formatters = new Map()
 // Some sources publish only a calendar date. It must not shift across time zones.
@@ -236,6 +244,13 @@ function sourceName(id) {
   if (id === 'minimax' && english) return 'MiniMax Docs'
   return data.sources.find((s) => s.id === id)?.name || ''
 }
+function filterProviders() {
+  const providers = { ...names }
+  for (const e of data?.events || []) {
+    if (e.kind === 'price') providers[e.provider] = modelUpdates.labName(e.lab) + ' · API'
+  }
+  return providers
+}
 function filtered() {
   const p = $('#provider').value,
     k = $('#kind').value,
@@ -245,26 +260,35 @@ function filtered() {
       (!p || e.provider === p) &&
       (!k || e.kind === k) &&
       (!q ||
-        [
-          names[e.provider],
-          e.title,
-          e.note,
-          e.excerpt,
-          e.scope,
-          localizedTitle(e),
-          localizedNote(e),
-          localizedScope(e),
-          kinds[e.kind],
-        ]
-          .join(' ')
-          .toLowerCase()
-          .includes(q)),
+        (e.kind === 'price'
+          ? [e.platform, ...e.ids, ...e.names, priceUpdates.kind(e), kinds.price]
+              .join(' ')
+              .toLowerCase()
+              .includes(q)
+          : [
+              names[e.provider],
+              e.title,
+              e.note,
+              e.excerpt,
+              e.scope,
+              localizedTitle(e),
+              localizedNote(e),
+              localizedScope(e),
+              kinds[e.kind],
+            ]
+              .join(' ')
+              .toLowerCase()
+              .includes(q))),
   )
 }
 function header() {
   const modelSources = data.models?.sources || []
   const sources =
-    view() === 'models' ? modelSources : view() === 'sources' ? [...data.sources, ...modelSources] : data.sources
+    view() === 'models'
+      ? modelSources
+      : view() === 'sources'
+        ? [...data.sources, ...modelSources]
+        : [...data.sources, ...modelSources.filter((s) => s.id.endsWith('_prices'))]
   const errors = sources.filter((s) => s.error)
   const delayed = Date.now() - Date.parse(data.checked) > 3 * data.interval * 1000
   $('#health').classList.toggle('warn', delayed || !!errors.length)
@@ -272,12 +296,15 @@ function header() {
     t('上次同步 ', 'Synced ') +
     (format(data.checked) === format(Date.now()) ? format(data.checked, 'long') : stamp(data.checked))
   if (data.readOnly) {
-    $('#refresh').title = t('检查已发布的数据，不触发抓取', 'Check published data without fetching from providers')
+    $('#refresh').title = t(
+      '检查已发布的数据，不触发抓取',
+      'Check published data without fetching from providers',
+    )
     $('#refresh').ariaLabel = t('检查更新', 'Check for updates')
   }
   $('#notice').hidden = !errors.length && !delayed
   $('#notice').innerHTML = errors.length
-    ? esc(errors.map((s) => modelSources.includes(s) ? s.name : sourceName(s.id)).join(t('、', ', '))) +
+    ? esc(errors.map((s) => (modelSources.includes(s) ? s.name : sourceName(s.id))).join(t('、', ', '))) +
       t(
         ' 同步失败，部分数据可能缺失或过期。<a href="#sources">查看详情</a>',
         ' failed to sync. Some data may be missing or out of date. <a href="#sources">View details</a>',
@@ -450,6 +477,7 @@ function digits(value, days) {
   )
 }
 function eventTitle(e) {
+  if (e.kind === 'price') return priceUpdates.name(e)
   if (e.scheduledAt) return names[e.provider] + t(' 额度重置', ' quota reset')
   if (e.daily) return t('MiniMax Code 闲时翻倍', 'MiniMax Code · 2× off-peak')
   if (e.kind === 'card')
@@ -468,7 +496,10 @@ function schedule() {
   upcoming = []
   for (const event of data.events) {
     let at, action
-    if (event.scheduledAt && !event.resolved) {
+    if (event.kind === 'price' && event.estimatedAt) {
+      at = Date.parse(event.estimatedAt)
+      action = priceUpdates.kind(event)
+    } else if (event.scheduledAt && !event.resolved) {
       at = Date.parse(event.scheduledAt)
       action = t('计划重置', 'Resets')
     } else if (event.daily && !data.sources.find((s) => s.id === event.sources[0].feed).error) {
@@ -502,12 +533,21 @@ function renderAgenda() {
       .map(({ event, action, at, key }) => {
         const title = eventTitle(event)
         const day = dateLabel(at)
-        const when = t(
-          `${day} ${clock(at)} ${action}`,
-          `${action} ${['Today', 'Tomorrow'].includes(day) ? day.toLowerCase() : day} at ${clock(at)}`,
-        )
-        const tag = event.daily ? t('每日', 'Daily') : event.provisional ? t('待核实', 'Unverified') : ''
-        return `<button class="agenda-row" data-key="${esc(key)}" data-event="${event.index}"
+        const when =
+          event.estimatedAt && english
+            ? `${day} ${clock(at)} · ${action}`
+            : t(
+                `${day} ${clock(at)} ${action}`,
+                `${action} ${['Today', 'Tomorrow'].includes(day) ? day.toLowerCase() : day} at ${clock(at)}`,
+              )
+        const tag = event.estimatedAt
+          ? t('预计', 'Est.')
+          : event.daily
+            ? t('每日', 'Daily')
+            : event.provisional
+              ? t('待核实', 'Unverified')
+              : ''
+        return `<button class="agenda-row${event.kind === 'price' ? ' price' : ''}" data-key="${esc(key)}" data-event="${event.index}"
           aria-haspopup="dialog" aria-label="${t('查看' + esc(title) + '详情，', 'View ' + esc(title) + ' details, ')}${when}${tag ? t('，', ', ') + tag : ''}">
         ${logo(event.provider)}
         <span class="agenda-copy"><strong title="${esc(title)}">${esc(title)}</strong>
@@ -545,7 +585,9 @@ function renderAgenda() {
 function showSelection() {
   const item = upcoming[selected]
   const title = $('#count-title')
-  if (item) {
+  if (item?.event.kind === 'price') {
+    title.textContent = t('距 Gemini 半价结束（预计）', 'Gemini offer ends in (est.)')
+  } else if (item) {
     const target = item.event.scheduledAt
       ? '计划重置'
       : item.event.kind === 'card'
@@ -621,9 +663,11 @@ function tick() {
   )
   setDial(secondsOfDay(now), item ? secondsOfDay(item.at) : null)
   $('#local').textContent = zoneSelect.selectedOptions[0].text + ' ' + format(now, 'long')
-  $('#moment').textContent = item
-    ? t(clock(item.at) + ' ' + item.action, item.action + ' ' + clock(item.at))
-    : ''
+  $('#moment').textContent = !item
+    ? ''
+    : item.event.estimatedAt
+      ? t('预计 ', 'Est. ') + clock(item.at)
+      : t(clock(item.at) + ' ' + item.action, item.action + ' ' + clock(item.at))
   $('#moment').hidden = !item
 }
 setInterval(tick, 1000)
@@ -652,6 +696,7 @@ function cards() {
     <div class="bars">${bars.join('')}</div><div class="axis"><span>${dates[0].slice(5).replace('-', '/')}</span><span>${t('今天', 'Today')}</span></div>`
 }
 function row(e) {
+  if (e.kind === 'price') return priceUpdates.row(e)
   const feed = e.sources[0].feed
   const title = localizedTitle(e)
     .replace(/ (for )?tomorrow$/, '')
@@ -690,7 +735,11 @@ function table(events) {
   // Keep date-only announcements on their calendar day in every zone.
   const ordered = events.filter((e) => !e.daily)
   const days = new Map(ordered.map((e) => [e, format(e.at)]))
-  ordered.sort((a, b) => days.get(b).localeCompare(days.get(a)))
+  ordered.sort(
+    (a, b) =>
+      days.get(b).localeCompare(days.get(a)) ||
+      (dayOnly(a.at) || dayOnly(b.at) ? 0 : Date.parse(b.at) - Date.parse(a.at)),
+  )
   if (reverse) ordered.reverse()
   ordered.push(...events.filter((e) => e.daily))
   const pages = Math.max(1, Math.ceil(ordered.length / limit))
@@ -738,7 +787,7 @@ function calendar(events) {
     const key = month + '-' + pad(day),
       items = groups.get(key) || []
     const ids = [...new Set(items.map((e) => e.provider))]
-    cells += `<button class="calday ${key === format(Date.now()) ? 'today' : ''} ${key === selectedDay ? 'selected' : ''}" data-day="${key}"
+    cells += `<button class="calday ${key === format(Date.now()) ? 'today' : ''} ${key === selectedDay ? 'selected' : ''} ${items.some(priceUpdates.isPrice) ? 'has-price' : ''}" data-day="${key}"
       aria-label="${key} · ${itemCount(items.length)}" ${items.length ? '' : 'disabled'}><b>${day}</b>
       <span>${ids.map(logo).join('')}${items.length ? `<small>${t(items.length + ' 条', String(items.length))}</small>` : ''}</span></button>`
   }
@@ -758,7 +807,7 @@ function calendar(events) {
   return `<section class="panel cal"><div class="date-tools"><h2>${monthName}</h2><div>
   <button class="icon" data-month="-1" aria-label="${t('上个月', 'Previous month')}">${icon('back')}</button><button class="control" data-month="0">${t('本月', 'This month')}</button><button class="icon" data-month="1" aria-label="${t('下个月', 'Next month')}">${icon('next')}</button></div></div>
   <div class="week">${weekdays.map((s) => '<span>' + s + '</span>').join('')}</div><div class="month">${cells}</div></section>
-  <div class="date-tools caption"><span>${selectedDay || t('当月', 'Month')} · ${itemCount(dates.length)}${t('消息', '')}</span>${selectedDay ? `<button data-all-days>${t('显示整月', 'Show full month')}</button>` : `<span>${t('按消息日期排列，不含每日循环活动', 'By announcement date, excluding daily events')}</span>`}</div>
+  <div class="date-tools caption"><span>${selectedDay || t('当月', 'Month')} · ${itemCount(dates.length)}${t('消息', '')}</span>${selectedDay ? `<button data-all-days>${t('显示整月', 'Show full month')}</button>` : `<span>${t('价格按生效或发现日期排列，其他活动按消息日期排列', 'Prices use effective or observation dates. Other events use announcement dates.')}</span>`}</div>
   ${dates.length ? table(dates) : empty(t('当月没有符合条件的消息', 'No matching updates this month'))}`
 }
 function sourcePage() {
@@ -809,7 +858,10 @@ function sourcePage() {
   const license = link('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')
   const brands = link('./icons/NOTICE.txt', t('各家官方应用或网站', 'official apps and websites'))
   const cadence = data.readOnly
-    ? t(`计划每 ${minutes} 分钟同步一次，实际时间可能延迟。刷新可查看最新发布的数据。`, `Scheduled every ${minutes} minutes. Delays are possible. Refresh to see the latest published data.`)
+    ? t(
+        `计划每 ${minutes} 分钟同步一次，实际时间可能延迟。刷新可查看最新发布的数据。`,
+        `Scheduled every ${minutes} minutes. Delays are possible. Refresh to see the latest published data.`,
+      )
     : t(`每 ${minutes} 分钟自动同步。`, `Updated every ${minutes} minutes.`)
   return `${modelUpdates.sources()}<h2 class="feed-heading">${t('额度动态', 'Quota updates')}</h2>
     <div class="info">${cadence} ${t('各来源的记录可能重叠，首页已合并相近的同类消息。所有时间均为消息记录时间，实际到账时间以产品为准。', 'Similar reports are grouped together. Times reflect public reports. Check your account for actual availability.')}</div>
@@ -825,6 +877,7 @@ function sourcePage() {
     <p class="info">${t(`SI Resets 及各产品的 Resets 数据源采用 ${license} 许可。本站对公开数据做了归类、摘要和时区换算，未接入个人账户。供应商图标来自 ${brands}。`, `Data from SI Resets and individual Resets feeds is licensed under ${license}. Model Radar categorizes public announcements, summarizes them and converts times without accessing personal accounts. Product icons are from ${brands}.`)}</p>`
 }
 function detail(e) {
+  if (e.kind === 'price') return priceUpdates.detail(e)
   $('#detail').ariaLabel = t('活动详情', 'Event details')
   let lines = ''
   function add(key, value) {
@@ -864,8 +917,7 @@ function detail(e) {
       ),
     )
   add(t('适用范围', 'Applies to'), localizedScope(e))
-  if (!dayOnly(e.at) || e.scheduledAt || e.end)
-    add(t('当前时区', 'Time zone'), zoneLabel())
+  if (!dayOnly(e.at) || e.scheduledAt || e.end) add(t('当前时区', 'Time zone'), zoneLabel())
   if (e.provisional)
     add(t('核验状态', 'Status'), t('第三方初步记录，待进一步核实', 'Unverified third-party report'))
   const sources = e.sources.map((s) =>
@@ -899,9 +951,10 @@ function render() {
   if (!data) return
   const tab = view()
   if (!$('.variant-return')) {
-    document.title = tab === 'models'
-      ? brandName(english) + t(' · 模型动态', ' · Model updates')
-      : brandName(english) + t(' · AI 额度动态', ' · AI quota updates')
+    document.title =
+      tab === 'models'
+        ? brandName(english) + t(' · 模型动态', ' · Model updates')
+        : brandName(english) + t(' · AI 额度动态', ' · AI quota updates')
   }
   $$('nav a').forEach((a) => {
     const current = a.hash === '#' + tab
@@ -911,10 +964,12 @@ function render() {
   })
   $('main').dataset.page = tab
   const shareAll = $('#share-all')
+  shareAll.hidden = location.hash === '#prices'
   shareAll.disabled = tab === 'models' ? !data.models : tab !== 'home'
-  shareAll.ariaLabel = tab === 'models'
-    ? t('分享模型动态总览', 'Share model overview')
-    : t('分享全部供应商重置时间', 'Share overview')
+  shareAll.ariaLabel =
+    tab === 'models'
+      ? t('分享模型动态总览', 'Share model overview')
+      : t('分享全部供应商重置时间', 'Share overview')
   $('h1').textContent = {
     home: t('重置时间', 'Reset times'),
     models: t('模型动态', 'Model updates'),
@@ -942,18 +997,21 @@ async function load(refresh = false) {
   busy = true
   $('#refresh').disabled = true
   try {
-    const res = refresh && data && !data.readOnly
-      ? await fetch('./api/refresh', { method: 'POST', headers: { 'X-Refresh': '1' } })
-      : await fetch('./api/events.json', { cache: 'no-cache' })
+    const res =
+      refresh && data && !data.readOnly
+        ? await fetch('./api/refresh', { method: 'POST', headers: { 'X-Refresh': '1' } })
+        : await fetch('./api/events.json', { cache: 'no-cache' })
     if (!res.ok) throw Error(res.status)
     const next = await res.json()
     const updated = next.checked !== data?.checked
     if (updated) {
-      if (!data) {
-        names = next.providers
-        $('#provider').innerHTML = options(t('全部产品', 'All providers'), names)
-      }
+      names = next.providers
       data = next
+      data.events.push(...priceUpdates.events(data.models?.prices))
+      const current = $('#provider').value
+      const providers = filterProviders()
+      $('#provider').innerHTML = options(t('全部产品', 'All providers'), providers)
+      if (Object.hasOwn(providers, current)) $('#provider').value = current
       data.events.forEach((e, index) => (e.index = index))
       render()
     } else {
@@ -1001,7 +1059,26 @@ function refilter() {
   render()
 }
 $('#query').oninput = refilter
-$('#provider').onchange = $('#kind').onchange = refilter
+$('#provider').onchange = refilter
+function focusPriceMonth() {
+  if (view() === 'calendar' && $('#kind').value === 'price') {
+    const first = filtered().sort(priceUpdates.order)[0]
+    if (first) month = format(first.at).slice(0, 7)
+  }
+}
+$('#kind').onchange = () => {
+  focusPriceMonth()
+  refilter()
+}
+function openDay(date, kind = '') {
+  $('#query').value = $('#provider').value = ''
+  $('#kind').value = kind
+  selectedDay = date
+  month = date.slice(0, 7)
+  page = 1
+  if (view() === 'calendar') render()
+  else location.hash = 'calendar'
+}
 zoneSelect.onchange = () => {
   if (zoneSelect.value === 'auto') localStorage.removeItem('zone')
   else localStorage.setItem('zone', zoneSelect.value)
@@ -1011,6 +1088,7 @@ $('#refresh').onclick = () => load(true)
 window.addEventListener('hashchange', () => {
   page = 1
   if (view() !== 'calendar') selectedDay = null
+  else if (!selectedDay) focusPriceMonth()
   render()
   window.scrollTo(0, 0)
 })
@@ -1047,12 +1125,7 @@ document.addEventListener('click', (e) => {
     refilter()
     $('#filters').scrollIntoView({ block: 'start' })
   }
-  if (d.history) {
-    $('#query').value = $('#provider').value = $('#kind').value = ''
-    selectedDay = d.history
-    month = selectedDay.slice(0, 7)
-    location.hash = 'calendar'
-  }
+  if (d.history) openDay(d.history)
   if ('event' in d) {
     if (target.classList.contains('agenda-row')) {
       selectCountdown(upcoming.findIndex((item) => item.key === d.key))
