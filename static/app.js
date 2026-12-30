@@ -257,11 +257,12 @@ function filtered() {
     q = $('#query').value.trim().toLowerCase()
   return data.events.filter(
     (e) =>
+      (e.kind !== 'price' || e.at) &&
       (!p || e.provider === p) &&
       (!k || e.kind === k) &&
       (!q ||
         (e.kind === 'price'
-          ? [e.platform, ...e.ids, ...e.names, priceUpdates.kind(e), kinds.price]
+          ? [e.platform, ...e.ids, ...e.names, e.text, priceUpdates.kind(e), kinds.price]
               .join(' ')
               .toLowerCase()
               .includes(q)
@@ -290,7 +291,7 @@ function header() {
       ? modelSources
       : view() === 'sources'
         ? [...data.sources, ...modelSources]
-        : [...data.sources, ...modelSources.filter((s) => s.id.endsWith('_prices'))]
+        : [...data.sources, ...modelSources.filter((s) => /_(prices|notices)$/.test(s.id))]
   const errors = sources.filter((s) => s.error)
   const checked = compare ? modelSources.find((s) => s.id === 'catalog_prices')?.updated : data.checked
   const delayed = Date.now() - Date.parse(checked) > 3 * data.interval * 1000
@@ -499,9 +500,11 @@ function schedule() {
   upcoming = []
   for (const event of data.events) {
     let at, action
-    if (event.kind === 'price' && event.estimatedAt) {
-      at = Date.parse(event.estimatedAt)
-      action = priceUpdates.kind(event)
+    if (event.kind === 'price') {
+      const reminder = priceUpdates.nextReminder(event, now)
+      if (!reminder) continue
+      at = reminder.at
+      action = reminder.action
     } else if (event.scheduledAt && !event.resolved) {
       at = Date.parse(event.scheduledAt)
       action = t('计划重置', 'Resets')
@@ -589,7 +592,9 @@ function showSelection() {
   const item = upcoming[selected]
   const title = $('#count-title')
   if (item?.event.kind === 'price') {
-    title.textContent = t('距 Gemini 半价结束（预计）', 'Gemini offer ends in (est.)')
+    title.textContent = item.event.estimatedAt
+      ? t('距 Gemini 半价结束（预计）', 'Gemini offer ends in (est.)')
+      : t('距' + item.action, item.action + ' in')
   } else if (item) {
     const target = item.event.scheduledAt
       ? '计划重置'
@@ -769,6 +774,7 @@ function table(events) {
 }
 
 function calendar(events) {
+  events = events.flatMap(priceUpdates.calendarEntries)
   if (!month) month = format(Date.now()).slice(0, 7)
   const [year, m] = month.split('-').map(Number)
   const start = (new Date(Date.UTC(year, m - 1, 1)).getUTCDay() + 6) % 7
@@ -810,7 +816,7 @@ function calendar(events) {
   return `<section class="panel cal"><div class="date-tools"><h2>${monthName}</h2><div>
   <button class="icon" data-month="-1" aria-label="${t('上个月', 'Previous month')}">${icon('back')}</button><button class="control" data-month="0">${t('本月', 'This month')}</button><button class="icon" data-month="1" aria-label="${t('下个月', 'Next month')}">${icon('next')}</button></div></div>
   <div class="week">${weekdays.map((s) => '<span>' + s + '</span>').join('')}</div><div class="month">${cells}</div></section>
-  <div class="date-tools caption"><span>${selectedDay || t('当月', 'Month')} · ${itemCount(dates.length)}${t('消息', '')}</span>${selectedDay ? `<button data-all-days>${t('显示整月', 'Show full month')}</button>` : `<span>${t('价格按生效或发现日期排列，其他活动按消息日期排列', 'Prices use effective or observation dates. Other events use announcement dates.')}</span>`}</div>
+  <div class="date-tools caption"><span>${selectedDay || t('当月', 'Month')} · ${itemCount(dates.length)}${t('消息', '')}</span>${selectedDay ? `<button data-all-days>${t('显示整月', 'Show full month')}</button>` : `<span>${t('优先显示调价生效日和优惠起止日，其余按公告或发现日排列', 'Prices use effective dates and offer windows when known, otherwise announcement or observation dates.')}</span>`}</div>
   ${dates.length ? table(dates) : empty(t('当月没有符合条件的消息', 'No matching updates this month'))}`
 }
 function sourcePage() {
@@ -1011,7 +1017,7 @@ async function load(refresh = false) {
     if (updated) {
       names = next.providers
       data = next
-      data.events.push(...priceUpdates.events(data.models?.prices))
+      data.events.push(...priceUpdates.events(data.models?.prices,data.models?.notices))
       const current = $('#provider').value
       const providers = filterProviders()
       $('#provider').innerHTML = options(t('全部产品', 'All providers'), providers)
@@ -1066,7 +1072,7 @@ $('#query').oninput = refilter
 $('#provider').onchange = refilter
 function focusPriceMonth() {
   if (view() === 'calendar' && $('#kind').value === 'price') {
-    const first = filtered().sort(priceUpdates.order)[0]
+    const first = filtered().flatMap(priceUpdates.calendarEntries).sort(priceUpdates.order)[0]
     if (first) month = format(first.at).slice(0, 7)
   }
 }

@@ -462,6 +462,22 @@ function drawPriceCard(m, g, label, block, font) {
   label(timing, 36, 258, 16, muted, 500, 138)
   label(when, 504, 264, 32, accent, 500, 320, 'right', mono)
 
+  if (m.price.excerpt) {
+    // Preserve the issuer's wording. The full excerpt stays in the copyable text.
+    block(36, 287, 468, 1, '#313946')
+    g.font = `500 18px ${font}`
+    const lines = ['']
+    for (const part of m.price.excerpt.match(/[a-zA-Z0-9$%_.-]+|./gu)) {
+      const line = lines.length - 1
+      if (lines[line] && g.measureText(lines[line] + part).width > 466) lines.push(part.trimStart())
+      else lines[line] += part
+    }
+    if (lines.length > 7) lines[6] = lines[6].trimEnd().slice(0, -1) + '…'
+    lines.slice(0, 7).forEach((line, i) => label(line, 36, 321 + i * 26, 18, '#e3eaf4'))
+    block(36, 501, 468, 1, '#313946')
+    return
+  }
+
   label(t('计费项', 'Usage'), 36, 304, 14, muted)
   label(t('调整前', 'Before'), 237, 304, 14, muted, 500, 94, 'right')
   label(t('调整后', 'After'), 386, 304, 14, muted, 500, 108, 'right')

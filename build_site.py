@@ -21,7 +21,7 @@ def build(destination, cache):
     )
     print(f'Published snapshot contains {len(data["events"])} events from {len(data["sources"])} sources')
     print(f'Model data: {len(data["models"]["rates"])} current rates, {len(data["models"]["prices"])} price records, '
-          f'{len(data["models"]["sources"])} sources')
+          f'{len(data["models"]["notices"])} official notices, {len(data["models"]["sources"])} sources')
 
 
 if __name__ == "__main__":

@@ -8,6 +8,7 @@ from gemini_retirements import GEMINI_URL, fetch_gemini_retirements
 from retirements import RETIREMENTS, fetch_retirements
 from google_prices import PRICE_URL, fetch_google_prices
 from catalog_prices import CATALOG_PRICE_URL, current_rates
+from official_notices import SOURCES as NOTICE_FEEDS, fetch_notices, in_window
 
 CATALOG = "https://models.dev/models.json"
 MODEL_FEEDS = {
@@ -16,6 +17,7 @@ MODEL_FEEDS = {
     "gemini_retirements": ("Gemini API", GEMINI_URL),
     "vertex_prices": ("Google Cloud · Vertex AI", PRICE_URL),
     "catalog_prices": ("Models.dev · API", CATALOG_PRICE_URL),
+    **NOTICE_FEEDS,
 }
 HISTORY_DAYS = 180
 
@@ -70,6 +72,8 @@ def releases(raw, today):
 
 
 def fetch_models(feed, read):
+    if feed in NOTICE_FEEDS:
+        return fetch_notices(feed, read)
     if feed == "vertex_prices":
         return fetch_google_prices(read)
     if feed == "catalog_prices":
@@ -100,15 +104,17 @@ def price_schedule(items, previous, today):
 
 def model_payload(snapshots, today):
     cutoff = (today - timedelta(days=HISTORY_DAYS - 1)).isoformat()
-    result = dict(releases=[], retirements=[], prices=[], sources=[])
+    result = dict(releases=[], retirements=[], prices=[], notices=[], sources=[])
     # Official shutdowns still apply after they roll out of the activity feed.
     retirements = (row for key in MODEL_FEEDS if key.endswith("_retirements")
                    for row in snapshots.get(key, {}).get("items", []))
     result["rates"] = current_rates(snapshots.get("catalog_prices", {}).get("baseline", {}), retirements, today)
     for key, (name, url) in MODEL_FEEDS.items():
         source = snapshots.get(key, {})
-        items = [m for m in source.get("items", []) if m["date"] >= cutoff]
-        if key.endswith("_prices"):
+        items = [m for m in source.get("items", []) if in_window(m, cutoff)]
+        if key in NOTICE_FEEDS:
+            result["notices"].extend(dict(m, feed=key) for m in items)
+        elif key.endswith("_prices"):
             result["prices"].extend(dict(m, feed=key) for m in items)
         else:
             result["releases" if key == "releases" else "retirements"].extend(items)

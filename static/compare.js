@@ -32,7 +32,11 @@ const priceCompare = (() => {
   function row(m, i, maxima) {
     const tier = m.tiers[0]
     const change = changes.get(m.lab + '/' + m.id)
-    const offer = change?.change === 'promo_end' && change.date >= format(Date.now()) ? change : null
+    const offer =
+      (change?.change === 'promo_end' || change?.ends || change?.effective) &&
+      change.date >= format(Date.now())
+        ? change
+        : null
     const label = t('选择对比 ', 'Compare ') + m.platform + ' / ' + m.id
     return `<tr data-rate="${i}">
       <td class="rate-check"><label><input type="checkbox" aria-label="${esc(label)}" ${selected.has(key(m)) ? 'checked' : ''}></label></td>

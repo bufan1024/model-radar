@@ -48,11 +48,23 @@
 
 [价格对比](https://bufan1024.github.io/model-radar/?lang=zh#compare)展示 9 家 API 平台的文本基础价，单位为美元 / 百万 tokens。搜索模型名或 API ID，勾选不同平台的型号后点击「对比已选」。点击表头可按输入、输出或缓存读取单价排序，点开型号可查上下文分档、下线计划和标价来源。「—」表示缺少数据。平台优惠、返还和实际账单可能与目录标价不同。
 
-[价格动态](https://bufan1024.github.io/model-radar/?lang=zh#prices)按每百万 tokens 的美元价格，对比输入、输出和可用的缓存读取费用。点击「查看详情」可以核对原文、跳转到活动日历，也可以分享调价卡片。
+[价格动态](https://bufan1024.github.io/model-radar/?lang=zh#prices)同时展示官方调价与限时优惠公告、目录标价变化。可以按厂商筛选、搜索公告原文，或打开详情查看来源和分享卡片。官方公告保留原文摘录，目录价按每百万 tokens 计价，两者独立更新。
+
+**自动跟踪的官方来源**
+
+| 来源 | 抓取范围 |
+| --- | --- |
+| [OpenAI](https://developers.openai.com/api/docs/changelog)、[Anthropic](https://platform.claude.com/docs/en/release-notes/overview)、[DeepSeek](https://api-docs.deepseek.com/updates)、[xAI](https://docs.grok.com/developers/release-notes) | API 更新日志中明确调价或有期限的优惠。 |
+| [Mistral](https://docs.mistral.ai/resources/release-notes) | 先筛选 API 相关的价格或优惠标题，再核对公告正文。 |
+| [Kimi](https://platform.kimi.ai/docs/platform-changelog)、[MiniMax](https://platform.minimax.io/docs/release-notes/models) | Kimi 平台月报、MiniMax 模型日志和[价格页](https://platform.minimax.io/docs/pricing/overview)关联的官方文章。 |
+| [Z.ai 国际站](https://docs.z.ai/release-notes/new-released)、[智谱国内站](https://docs.bigmodel.cn/cn/update/new-releases) | 两地的更新日志分别抓取，保留计费地区。 |
+| [Google Cloud](https://cloud.google.com/model-garden/pricing?hl=en) | Vertex AI 全球标准档有明确起止日期的价格表。 |
+
+[公告解析](official_notices.py)随定时任务运行。日历优先标记调价生效日和优惠起止日，缺少日程时标记公告日。只有月份的公告仅在价格动态里展示。新增公告只有明确时刻和时区才触发倒计时。页面改版、措辞变化、仅登录可见或仅在社交媒体发布的消息可能漏收。可在[数据来源](https://bufan1024.github.io/model-radar/?lang=zh#sources)核对每个来源的同步状态和条数。
 
 - [Google Cloud 价目表](https://cloud.google.com/model-garden/pricing?hl=en)列出 Gemini 3.8 Flash 和 3.7 Flash 的全球标准档价格。半价活动通过返还符合条件净消费的 50% 兑现，**2027 年 1 月 1 日**恢复标准价。官方未注明具体时刻，首页倒计时按**北京时间 16:00（UTC 08:00）估算**，随显示时区换算。两款模型在日历里合并为一条活动。
 - 每次同步都会重新读取 [Models.dev 公开目录](https://models.dev/api.json)。已接入平台新增符合条件的文本型号时，自动收录首份报价。以后同平台、同 API ID、同一模型且上下文分档不变时，基础价变化自动生成一条动态。仅长上下文档发生变化时会更新详情。发现时间可能晚于实际生效时间。
-- 普通新型号无需手动登记。新增计费平台需在 [catalog_prices.py](catalog_prices.py) 接入。未来调价和限时优惠需有单独的公告来源，目前已支持 [Google Cloud 价目表解析](google_prices.py)。
+- 普通新型号无需手动登记。新增计费平台需在 [catalog_prices.py](catalog_prices.py) 接入。
 - 调价历史保留 180 天。来源异常时保留上次成功的数据并提示。首次抓取 Google 价格失败时使用[已核验的价目快照](data/vertex-prices.json)。清理 Actions 缓存后，目录标价会重新建立基线。
 
 ## 按日期回看，生成分享卡片

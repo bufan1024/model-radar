@@ -27,6 +27,55 @@
   padding: 25px 28px;
   gap: 32px;
 }
+.official-notice {
+  padding-block: 21px;
+}
+.official-notice .price-intro h2 {
+  font-size: clamp(19px, 1.7vw, 23px);
+}
+.official-notice .price-actions {
+  margin-top: 15px;
+}
+.notice-copy {
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  border-left: 2px solid #a2b4d650;
+  padding-left: 16px;
+  margin: 0;
+}
+.price-compare .notice-copy {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.price-compare .notice-copy + p {
+  margin-left: 18px;
+}
+.price-compare a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.price-compare .ico {
+  width: 14px;
+}
+.price-ids:empty {
+  display: none;
+}
+@media (max-width: 760px) {
+  .notice-copy {
+    font-size: 14px;
+    padding-left: 12px;
+  }
+  .price-compare .notice-copy {
+    margin-top: 7px;
+  }
+  .official-notice .price-actions {
+    margin-top: 5px;
+  }
+}
 .price-intro h2 {
   margin: 14px 0 9px;
   font-size: clamp(23px, 2.2vw, 30px);

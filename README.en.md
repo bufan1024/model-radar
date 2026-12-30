@@ -48,11 +48,23 @@ Model updates keep the source's calendar date and stay separate from quota reset
 
 [Compare prices](https://bufan1024.github.io/model-radar/?lang=en#compare) shows base text rates in USD per million tokens across nine API platforms. Search by model name or API ID, pick models across platforms, and choose **Compare selected**. Sort by input, output, or cache read price. Open a row for context tiers, scheduled shutdowns, and the source. A dash means the rate is unavailable. Discounts and credits can change your bill.
 
-[Price changes](https://bufan1024.github.io/model-radar/?lang=en#prices) shows before and after rates. Select **Details** for the source and calendar entry, or **Share** for a side-by-side price card.
+[Price changes](https://bufan1024.github.io/model-radar/?lang=en#prices) tracks official pricing announcements, limited offers, and observed catalog changes independently. Filter by developer or search the original excerpts, open **Details** for the source, or select **Share** to generate a card.
+
+**Official sources checked automatically**
+
+| Source | Coverage |
+| --- | --- |
+| [OpenAI](https://developers.openai.com/api/docs/changelog), [Anthropic](https://platform.claude.com/docs/en/release-notes/overview), [DeepSeek](https://api-docs.deepseek.com/updates), [xAI](https://docs.grok.com/developers/release-notes) | Explicit pricing changes and temporary offers in API release notes. |
+| [Mistral](https://docs.mistral.ai/resources/release-notes) | API release notes with pricing or offer headlines, checked against the full text. |
+| [Kimi](https://platform.kimi.ai/docs/platform-changelog), [MiniMax](https://platform.minimax.io/docs/release-notes/models) | Monthly Kimi platform updates, MiniMax model releases and official posts matched to the [price list](https://platform.minimax.io/docs/pricing/overview). |
+| [Z.ai Global](https://docs.z.ai/release-notes/new-released), [BigModel China](https://docs.bigmodel.cn/cn/update/new-releases) | Separate regional release logs and billing labels. |
+| [Google Cloud](https://cloud.google.com/model-garden/pricing?hl=en) | Dated Vertex AI global standard pricing schedules. |
+
+The [announcement parsers](official_notices.py) run on each scheduled sync. The calendar uses effective dates and offer windows when available, then announcement dates. Month-only notices stay in the pricing feed. New notices require a time and zone for countdowns. Layout changes, unfamiliar wording, private offers, and social-only announcements may go undetected. Check the [source list](https://bufan1024.github.io/model-radar/?lang=en#sources) for sync results and counts.
 
 - [Google Cloud](https://cloud.google.com/model-garden/pricing?hl=en) lists global standard rates for Gemini 3.8 Flash and Gemini 3.7 Flash. The 50% promotion credits eligible net spend. Standard pricing resumes **January 1, 2027**. Google gives a date only. The countdown uses **16:00 Beijing time (08:00 UTC) as an estimate** and converts it to your selected time zone. Both models share one calendar entry.
 - Each sync reads [Models.dev](https://models.dev/api.json) and automatically lists new eligible text models. Their initial rates establish a baseline. A change in base rates generates an update when the platform, API ID, underlying model, and context thresholds match. Changes limited to long-context tiers appear in the details. Detection can lag behind actual billing changes.
-- New models on supported platforms need no manual entry. Add new platforms in [catalog_prices.py](catalog_prices.py). Scheduled changes and promotions need a separate announcement source, such as the [Google Cloud pricing parser](google_prices.py).
+- New models on supported platforms need no manual entry. Add new platforms in [catalog_prices.py](catalog_prices.py).
 - The dashboard retains changes for 180 days. Failed fetches reuse the last successful data and display a warning. The repository includes a [verified Google pricing snapshot](data/vertex-prices.json) for the initial fetch if Google is unavailable. Clearing the Actions cache resets the catalog baseline.
 
 ## Browse by date and share an update

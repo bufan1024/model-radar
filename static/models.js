@@ -164,7 +164,7 @@ const modelUpdates = (() => {
     const match = (m) =>
       (!lab.value || lab.value === m.lab) &&
       (!term ||
-        [m.id, m.name, labName(m.lab), m.platform, ...(m.ids || []), ...(m.names || [])].some((v) =>
+        [m.id, m.name, labName(m.lab), m.platform, m.text, ...(m.ids || []), ...(m.names || [])].some((v) =>
           normalize(v).includes(term),
         ))
     const newest = (a, b) => b.date.localeCompare(a.date)
@@ -204,12 +204,14 @@ const modelUpdates = (() => {
     const start = (page - 1) * limit
     rows = items.slice(start, start + limit)
     const tracked = catalog.sources.find((s) => s.id === 'catalog_prices')?.tracked
+    const official = catalog.sources.filter((s) => s.id.endsWith('_notices') || s.id === 'vertex_prices')
     const note =
       tab === 'price'
         ? (tracked
             ? t(`监测 ${tracked} 个 API 型号的标价 · `, `Monitoring ${tracked} API model IDs · `)
-            : '') + t('新型号自动收录，首次报价仅用于对比。', 'New models are listed automatically. Initial rates appear in the comparison.') +
-            `<a class="rate-link" href="#compare">${t('对比当前价格', 'Compare current prices')}</a>`
+            : '') +
+          `<a href="#sources">${t(`${official.length} 个官方公告源`, `${official.length} official sources`)}</a>` +
+          `<a class="rate-link" href="#compare">${t('对比当前价格', 'Compare current prices')}</a>`
         : release
           ? t(
               '近 180 天 · 按首次公开日期排列，来源为 Models.dev。',
@@ -267,7 +269,14 @@ const modelUpdates = (() => {
     }
     today = format(Date.now())
     const labs = [
-      ...new Set([...catalog.releases, ...catalog.retirements, ...(catalog.prices || [])].map((m) => m.lab)),
+      ...new Set(
+        [
+          ...catalog.releases,
+          ...catalog.retirements,
+          ...(catalog.prices || []),
+          ...(catalog.notices || []),
+        ].map((m) => m.lab),
+      ),
     ].sort((a, b) => labName(a).localeCompare(labName(b)))
     const current = lab.value
     lab.innerHTML =
@@ -514,28 +523,38 @@ const modelUpdates = (() => {
       <div class="sourcelist">${feeds
         .map(
           (s) => `<div class="source-row">
-        <div class="symbol">${s.id === 'releases' ? icon('calendar') : s.id.endsWith('_prices') ? icon('price') : mark(s.id === 'gemini_retirements' ? 'google' : s.id.split('_')[0])}</div>
-        <div class="source-info"><h3>${link(s.url, esc(s.name) + icon('arrow'))}</h3>
+        <div class="symbol">${s.id === 'releases' ? icon('calendar') : s.id.endsWith('_prices') ? icon('price') : mark(s.id === 'gemini_retirements' ? 'google' : s.id === 'bigmodel_notices' ? 'zhipuai' : s.id.split('_')[0])}</div>
+        <div class="source-info"><h3>${link(s.url, esc(s.name) + (s.id.endsWith('_notices') ? t(' · 价格公告', ' · Pricing notices') : '') + icon('arrow'))}</h3>
         <p>${
-          s.id === 'vertex_prices'
-            ? t(
-                'Google Cloud 全球标准档优惠结束及恢复后的价格，按公告日期展示。',
-                'Google Cloud global standard rates before and after a scheduled promotion.',
-              )
-            : s.id === 'catalog_prices'
+          s.id.endsWith('_notices')
+            ? s.count || s.error
               ? t(
-                  `追踪 ${s.tracked} 个 API 型号的文本基础价，标注首次发现变动的时间。`,
-                  `Compares base text rates for ${s.tracked} API model IDs and records when a change was first observed.`,
+                  '近 180 天的官方调价、限时优惠及已公布的后续安排。',
+                  'Official price changes and offers from the past 180 days and upcoming schedules.',
                 )
-              : s.id === 'releases'
+              : t(
+                  '近期未识别到符合条件的调价或优惠公告。',
+                  'No matching recent pricing notices or offers found.',
+                )
+            : s.id === 'vertex_prices'
+              ? t(
+                  'Google Cloud 全球标准档优惠结束及恢复后的价格，按公告日期展示。',
+                  'Google Cloud global standard rates before and after a scheduled promotion.',
+                )
+              : s.id === 'catalog_prices'
                 ? t(
-                    '模型首次公开发布日、输入类型、上下文窗口。',
-                    'First release dates, input types and context windows.',
+                    `追踪 ${s.tracked} 个 API 型号的文本基础价，标注首次发现变动的时间。`,
+                    `Compares base text rates for ${s.tracked} API model IDs and records when a change was first observed.`,
                   )
-                : t(
-                    '近 180 天及未来的 API 下线日期、模型 ID 与推荐替代。',
-                    'Past 180 days and upcoming API shutdowns, model IDs and replacements.',
-                  )
+                : s.id === 'releases'
+                  ? t(
+                      '模型首次公开发布日、输入类型、上下文窗口。',
+                      'First release dates, input types and context windows.',
+                    )
+                  : t(
+                      '近 180 天及未来的 API 下线日期、模型 ID 与推荐替代。',
+                      'Past 180 days and upcoming API shutdowns, model IDs and replacements.',
+                    )
         }</p></div>
         <span>${itemCount(s.count)}</span><div class="source-time"><b class="${s.error ? 'bad' : ''}">${s.error ? t('同步失败', 'Sync failed') : t('同步正常', 'Up to date')}</b>
         <span>${s.updated ? t('上次成功 ', 'Last sync ') + stamp(s.updated) : t('暂无缓存', 'No cached data')}</span></div></div>`,
