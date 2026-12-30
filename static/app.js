@@ -171,7 +171,7 @@ const limit = 12
 const view = () => {
   const hash = location.hash.slice(1)
   if (hash === 'prices') return 'models'
-  return ['models', 'calendar', 'sources'].includes(hash) ? hash : 'home'
+  return ['models', 'compare', 'calendar', 'sources'].includes(hash) ? hash : 'home'
 }
 const pad = (n) => String(n).padStart(2, '0')
 const formatters = new Map()
@@ -283,18 +283,21 @@ function filtered() {
 }
 function header() {
   const modelSources = data.models?.sources || []
-  const sources =
-    view() === 'models'
+  const compare = view() === 'compare'
+  const sources = compare
+    ? modelSources.filter((s) => s.id === 'catalog_prices' || s.id.endsWith('_retirements'))
+    : view() === 'models'
       ? modelSources
       : view() === 'sources'
         ? [...data.sources, ...modelSources]
         : [...data.sources, ...modelSources.filter((s) => s.id.endsWith('_prices'))]
   const errors = sources.filter((s) => s.error)
-  const delayed = Date.now() - Date.parse(data.checked) > 3 * data.interval * 1000
+  const checked = compare ? modelSources.find((s) => s.id === 'catalog_prices')?.updated : data.checked
+  const delayed = Date.now() - Date.parse(checked) > 3 * data.interval * 1000
   $('#health').classList.toggle('warn', delayed || !!errors.length)
-  $('#health').textContent =
-    t('上次同步 ', 'Synced ') +
-    (format(data.checked) === format(Date.now()) ? format(data.checked, 'long') : stamp(data.checked))
+  $('#health').textContent = checked
+    ? t('上次同步 ', 'Synced ') + (format(checked) === format(Date.now()) ? format(checked, 'long') : stamp(checked))
+    : t('尚未同步', 'Not synced')
   if (data.readOnly) {
     $('#refresh').title = t(
       '检查已发布的数据，不触发抓取',
@@ -312,7 +315,7 @@ function header() {
     : delayed
       ? t('数据更新延迟，正在显示上次同步结果。', 'Updates are delayed. Showing the last available data.')
       : ''
-  $('#credit').innerHTML = data.sources
+  $('#credit').innerHTML = (compare ? sources : data.sources)
     .filter((s) => s.id !== 'minimax')
     .map((s) => link(s.url, esc(s.name)))
     .join(' · ')
@@ -950,11 +953,15 @@ function detail(e) {
 function render() {
   if (!data) return
   const tab = view()
+  const title = {
+    home: t('重置时间', 'Reset times'),
+    models: t('模型动态', 'Model updates'),
+    compare: t('价格对比', 'Compare prices'),
+    calendar: t('活动日历', 'Event calendar'),
+    sources: t('数据来源', 'Sources'),
+  }[tab]
   if (!$('.variant-return')) {
-    document.title =
-      tab === 'models'
-        ? brandName(english) + t(' · 模型动态', ' · Model updates')
-        : brandName(english) + t(' · AI 额度动态', ' · AI quota updates')
+    document.title = brandName(english) + ' · ' + (tab === 'home' ? t('AI 额度动态', 'AI quota updates') : title)
   }
   $$('nav a').forEach((a) => {
     const current = a.hash === '#' + tab
@@ -970,22 +977,19 @@ function render() {
     tab === 'models'
       ? t('分享模型动态总览', 'Share model overview')
       : t('分享全部供应商重置时间', 'Share overview')
-  $('h1').textContent = {
-    home: t('重置时间', 'Reset times'),
-    models: t('模型动态', 'Model updates'),
-    calendar: t('活动日历', 'Event calendar'),
-    sources: t('数据来源', 'Sources'),
-  }[tab]
+  $('h1').textContent = title
   $('#watch').hidden = tab !== 'home'
   $('#history').hidden = tab !== 'home'
-  $('#filters').hidden = tab === 'sources' || tab === 'models'
+  $('#filters').hidden = tab !== 'home' && tab !== 'calendar'
   $('#model-updates').hidden = tab !== 'models'
-  $('.layout').hidden = tab === 'models'
+  $('#rate-catalog').hidden = tab !== 'compare'
+  $('.layout').hidden = tab === 'models' || tab === 'compare'
   $('.section-heading h2').textContent =
     tab === 'calendar' ? t('按日期查看', 'Browse by date') : t('最新动态', 'Latest updates')
   $('#total').hidden = tab !== 'home'
   header()
   if (tab === 'models') return modelUpdates.render()
+  if (tab === 'compare') return priceCompare.render()
   if (tab === 'home') cards()
   const events = filtered()
   $('#total').textContent = events.length
@@ -1093,10 +1097,10 @@ window.addEventListener('hashchange', () => {
   window.scrollTo(0, 0)
 })
 document.addEventListener('keydown', (e) => {
-  const search = view() === 'models' ? $('#model-query') : $('#query')
+  const search = $(({ models: '#model-query', compare: '#rate-query' })[view()] || '#query')
   if (
     e.key === '/' &&
-    (!$('#filters').hidden || !$('#model-updates').hidden) &&
+    search.getClientRects().length &&
     !document.querySelector('dialog[open]') &&
     e.target !== search
   ) {

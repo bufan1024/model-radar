@@ -13,12 +13,14 @@
     <link rel="stylesheet" href="./share.css" />
     <link rel="stylesheet" href="./models.css" />
     <link rel="stylesheet" href="./prices.css" />
+    <link rel="stylesheet" href="./compare.css" />
     <script defer src="./vendor/qrcodegen.js"></script>
     <script defer src="./event-text.js"></script>
     <script defer src="./share.js?v=prices-1"></script>
-    <script defer src="./prices.js"></script>
-    <script defer src="./models.js?v=prices-1"></script>
-    <script defer src="./app.js?v=prices-1"></script>
+    <script defer src="./prices.js?v=rates-1"></script>
+    <script defer src="./models.js?v=rates-1"></script>
+    <script defer src="./compare.js"></script>
+    <script defer src="./app.js?v=rates-1"></script>
   </head>
   <body>
     <div class="sky" aria-hidden="true">
@@ -33,6 +35,7 @@
         <nav aria-label="主导航" data-label-en="Main navigation">
           <a href="#home" data-en="Overview">额度动态</a>
           <a href="#models" data-en="Models">模型动态</a>
+          <a href="#compare" data-en="Prices">价格对比</a>
           <a href="#calendar" data-en="Calendar">活动日历</a>
           <a href="#sources" data-en="Sources">数据来源</a>
         </nav>
@@ -188,6 +191,49 @@
             </div>
           </div>
           <div id="model-list"></div>
+        </section>
+        <section id="rate-catalog" aria-label="价格对比" data-label-en="Compare prices" hidden>
+          <div class="rate-tools">
+            <div class="rate-summary">
+              <strong id="rate-count" role="status"></strong>
+              <span data-en="Base rates · USD / 1M tokens">文本基础价 · 美元 / 百万 tokens</span>
+              <a href="#prices"><i data-icon="price"></i><span data-en="Price changes">价格动态</span></a>
+            </div>
+            <div class="inputs">
+              <label class="control search">
+                <i data-icon="search"></i>
+                <input id="rate-query" type="search" placeholder="搜索模型或 ID" data-placeholder-en="Model or ID"
+                  aria-label="搜索模型或 ID" data-label-en="Search models or IDs" />
+                <kbd>/</kbd>
+              </label>
+              <label class="control">
+                <select id="rate-platform" aria-label="筛选计费平台" data-label-en="Filter by platform"></select>
+                <i data-icon="down"></i>
+              </label>
+            </div>
+          </div>
+          <div class="rate-table">
+            <table aria-describedby="rate-note" aria-label="文本基础价" data-label-en="Base text rates">
+              <thead>
+                <tr>
+                  <th scope="col" class="rate-check" aria-label="选择对比" data-label-en="Select to compare"></th>
+                  <th scope="col"><button data-rate-sort="name" data-en="Model">模型</button></th>
+                  <th scope="col" class="rate-platform" data-en="Platform">计费平台</th>
+                  <th scope="col"><button data-rate-sort="input" data-en="Input">输入</button></th>
+                  <th scope="col"><button data-rate-sort="output" data-en="Output">输出</button></th>
+                  <th scope="col"><button data-rate-sort="cache" data-en="Cache read">缓存读取</button></th>
+                </tr>
+              </thead>
+              <tbody id="rate-rows"></tbody>
+            </table>
+            <div class="message" id="rate-empty" hidden></div>
+          </div>
+          <p class="hint" id="rate-note"></p>
+          <div id="rate-selection" hidden>
+            <span id="rate-selected" role="status"></span>
+            <button id="rate-clear" data-en="Clear">清空</button>
+            <button id="rate-toggle"></button>
+          </div>
         </section>
         <div id="filters" hidden>
           <div class="section-heading">

@@ -7,6 +7,7 @@
 <p align="center">
   <a href="https://bufan1024.github.io/model-radar/?lang=zh"><strong>打开看板</strong></a> ·
   <a href="https://bufan1024.github.io/model-radar/?lang=zh#models">模型动态</a> ·
+  <a href="https://bufan1024.github.io/model-radar/?lang=zh#compare">价格对比</a> ·
   <a href="https://bufan1024.github.io/model-radar/?lang=zh#prices">价格动态</a> ·
   <a href="https://bufan1024.github.io/model-radar/?lang=zh#calendar">活动日历</a> ·
   <a href="https://bufan1024.github.io/model-radar/?lang=zh#sources">数据来源</a> ·
@@ -43,12 +44,15 @@
 
 模型动态单独统计，日期沿用来源的日历日期。发布及下线均不计入额度重置次数。参见[目录许可](static/vendor/models.dev-LICENSE.txt)和[厂商图标来源](static/icons/labs/NOTICE.txt)。
 
-## 查看价格动态
+## 对比模型价格与追踪调价
+
+[价格对比](https://bufan1024.github.io/model-radar/?lang=zh#compare)展示 9 家 API 平台的文本基础价，单位为美元 / 百万 tokens。搜索模型名或 API ID，勾选不同平台的型号后点击「对比已选」。点击表头可按输入、输出或缓存读取单价排序，点开型号可查上下文分档、下线计划和标价来源。「—」表示缺少数据。平台优惠、返还和实际账单可能与目录标价不同。
 
 [价格动态](https://bufan1024.github.io/model-radar/?lang=zh#prices)按每百万 tokens 的美元价格，对比输入、输出和可用的缓存读取费用。点击「查看详情」可以核对原文、跳转到活动日历，也可以分享调价卡片。
 
 - [Google Cloud 价目表](https://cloud.google.com/model-garden/pricing?hl=en)列出 Gemini 3.8 Flash 和 3.7 Flash 的全球标准档价格。半价活动通过返还符合条件净消费的 50% 兑现，**2027 年 1 月 1 日**恢复标准价。官方未注明具体时刻，首页倒计时按**北京时间 16:00（UTC 08:00）估算**，随显示时区换算。两款模型在日历里合并为一条活动。
-- [Models.dev 公开目录](https://models.dev/api.json)提供 9 家 API 平台的文本基础价。首次同步建立基线，后续仅比较同一平台、同一型号、相同计费档位的标价。目录价变标注首次发现时间，实际生效时间以厂商为准。
+- 每次同步都会重新读取 [Models.dev 公开目录](https://models.dev/api.json)。已接入平台新增符合条件的文本型号时，自动收录首份报价。以后同平台、同 API ID、同一模型且上下文分档不变时，基础价变化自动生成一条动态。仅长上下文档发生变化时会更新详情。发现时间可能晚于实际生效时间。
+- 普通新型号无需手动登记。新增计费平台需在 [catalog_prices.py](catalog_prices.py) 接入。未来调价和限时优惠需有单独的公告来源，目前已支持 [Google Cloud 价目表解析](google_prices.py)。
 - 调价历史保留 180 天。来源异常时保留上次成功的数据并提示。首次抓取 Google 价格失败时使用[已核验的价目快照](data/vertex-prices.json)。清理 Actions 缓存后，目录标价会重新建立基线。
 
 ## 按日期回看，生成分享卡片

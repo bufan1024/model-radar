@@ -242,5 +242,5 @@ const priceUpdates = (() => {
     return name(change) + ' · ' + kind(change) + ' · ' + t('预计 ', 'Est. ') + format(change.estimatedAt)
   }
 
-  return { events, name, kind, detail, share, card, row, isPrice, order, reminder }
+  return { events, name, kind, detail, share, card, row, isPrice, order, reminder, amount }
 })()

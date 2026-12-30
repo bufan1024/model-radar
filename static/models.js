@@ -208,7 +208,8 @@ const modelUpdates = (() => {
       tab === 'price'
         ? (tracked
             ? t(`监测 ${tracked} 个 API 型号的标价 · `, `Monitoring ${tracked} API model IDs · `)
-            : '') + t('同一平台的相同优惠合并展示。', 'Identical offers on the same platform are grouped.')
+            : '') + t('新型号自动收录，首次报价仅用于对比。', 'New models are listed automatically. Initial rates appear in the comparison.') +
+            `<a class="rate-link" href="#compare">${t('对比当前价格', 'Compare current prices')}</a>`
         : release
           ? t(
               '近 180 天 · 按首次公开日期排列，来源为 Models.dev。',

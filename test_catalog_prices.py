@@ -1,7 +1,9 @@
 import json
 import unittest
+from datetime import date
 
 from catalog_prices import catalog_prices
+from model_updates import model_payload
 
 
 def model(input_price=1, output_price=4, **cost):
@@ -15,6 +17,71 @@ def observe(models, previous=None, day="2026-12-29"):
 
 
 class CatalogPriceTests(unittest.TestCase):
+    def test_new_model_is_listed_immediately_and_only_changes_make_news(self):
+        today = date(2026, 12, 30)
+        models = {"openai": {"existing": model()}}
+        first = observe(models)
+        models["openai"]["new-id"] = model(2)
+        second = observe(models, first)
+        payload = model_payload({"catalog_prices": second}, today)
+        self.assertEqual({m["id"]: m["input"] for m in payload["rates"]}, {"existing": 1, "new-id": 2})
+        self.assertEqual(payload["prices"], [])
+
+        models["openai"]["new-id"] = model(0.5)
+        third = observe(models, second, "2026-12-30")
+        payload = model_payload({"catalog_prices": third}, today)
+        update, = payload["prices"]
+        self.assertEqual((update["id"], update["before"]["input"], update["after"]["input"]), ("new-id", 2, 0.5))
+        self.assertEqual({m["id"]: m["input"] for m in payload["rates"]}, {"existing": 1, "new-id": 0.5})
+
+    def test_current_prices_include_context_tiers_without_generating_events(self):
+        cost = model(0.1, 0.5, cache_read=0.01,
+                     tiers=[dict(tier=dict(type="context", size=100000), input=0.5, output=2.5, cache_read=0.05)],
+                     context_over_200k=dict(input=99, output=99))
+        snapshot = observe({"anthropic": {"haiku": dict(cost, name="Haiku", status="beta")},
+                            "zai": {"glm": model(context_over_200k=dict(input=2, cache_read=None))}})
+        payload = model_payload({"catalog_prices": snapshot}, date(2026, 12, 30))
+        self.assertEqual(payload["prices"], [])
+        haiku, glm = payload["rates"]
+        self.assertEqual((haiku["provider"], haiku["name"], haiku["status"]), ("anthropic", "Haiku", "beta"))
+        self.assertEqual((haiku["input"], haiku["output"], haiku["cache"]), (0.1, 0.5, 0.01))
+        self.assertEqual(haiku["tiers"], [dict(size=100000, input=0.5, output=2.5, cache=0.05)])
+        self.assertEqual((glm["provider"], glm["lab"], glm["platform"]), ("zai", "zhipuai", "Z.ai API"))
+        self.assertTrue(glm["url"].endswith("/providers/zai/models/glm.toml"))
+        self.assertNotIn("cache", glm)
+        self.assertEqual(glm["tiers"], [dict(size=200000, input=2)])
+
+    def test_rates_use_official_platform_and_exact_id_even_outside_history(self):
+        today = date(2026, 12, 30)
+        snapshots = {
+            "catalog_prices": observe({"openai": {"old": model(), "new": model(), "new-alias": model(),
+                                                  "today": model(), "legacy": dict(model(), status="deprecated")}}),
+            "openai_retirements": {"items": [
+                dict(id="old", platform="OpenAI API", date="2025-01-01"),
+                dict(id="new", platform="OpenAI API", date="2027-01-01"),
+                dict(id="today", platform="OpenAI API", date="2026-12-30")]},
+            "gemini_retirements": {"items": [dict(id="new-alias", platform="Gemini API", date="2026-01-02")]},
+        }
+        payload = model_payload(snapshots, today)
+        rows = {r["id"]: r for r in payload["rates"]}
+        self.assertEqual(set(rows), {"new", "new-alias", "today", "legacy"})
+        self.assertEqual(rows["new"]["retireDate"], "2027-01-01")
+        self.assertEqual(rows["today"]["retireDate"], "2026-12-30")
+        self.assertNotIn("retireDate", rows["new-alias"])
+        self.assertEqual(rows["legacy"]["status"], "deprecated")
+
+    def test_old_baseline_needs_no_migration_or_invented_tier_rates(self):
+        previous = {"baseline": {"xai/grok": dict(model=None, tiers=[dict(type="context", size=200000)],
+                                                 prices=dict(input=1, output=4))}, "items": []}
+        old, = model_payload({"catalog_prices": previous}, date(2026, 12, 30))["rates"]
+        self.assertEqual((old["name"], old["tiers"]), ("grok", [dict(size=200000)]))
+        tier = dict(tier=dict(type="context", size=200000), input=4, output=8)
+        first = observe({"xai": {"grok": model(tiers=[tier])}}, previous)
+        self.assertEqual(first["items"], [])
+        changed = observe({"xai": {"grok": model(2, tiers=[tier])}}, previous)
+        self.assertEqual(changed["items"][0]["before"], dict(input=1, output=4))
+        self.assertEqual(changed["items"][0]["after"], dict(input=2, output=4))
+
     def test_first_observation_and_changes_keep_exact_platform_and_timestamp(self):
         first = observe({"openai": {"gpt-test": model(cache_read=0.05)}})
         self.assertFalse(first["items"])

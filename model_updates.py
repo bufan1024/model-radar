@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 from gemini_retirements import GEMINI_URL, fetch_gemini_retirements
 from retirements import RETIREMENTS, fetch_retirements
 from google_prices import PRICE_URL, fetch_google_prices
-from catalog_prices import CATALOG_PRICE_URL
+from catalog_prices import CATALOG_PRICE_URL, current_rates
 
 CATALOG = "https://models.dev/models.json"
 MODEL_FEEDS = {
@@ -101,6 +101,10 @@ def price_schedule(items, previous, today):
 def model_payload(snapshots, today):
     cutoff = (today - timedelta(days=HISTORY_DAYS - 1)).isoformat()
     result = dict(releases=[], retirements=[], prices=[], sources=[])
+    # Official shutdowns still apply after they roll out of the activity feed.
+    retirements = (row for key in MODEL_FEEDS if key.endswith("_retirements")
+                   for row in snapshots.get(key, {}).get("items", []))
+    result["rates"] = current_rates(snapshots.get("catalog_prices", {}).get("baseline", {}), retirements, today)
     for key, (name, url) in MODEL_FEEDS.items():
         source = snapshots.get(key, {})
         items = [m for m in source.get("items", []) if m["date"] >= cutoff]

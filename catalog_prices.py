@@ -1,4 +1,4 @@
-"""Changes in Models.dev's standard USD prices per million text tokens."""
+"""Models.dev's standard USD prices per million text tokens and observed changes."""
 from datetime import date, timedelta
 import json
 import math
@@ -25,6 +25,15 @@ def _price(value):
     return type(value) in (int, float) and math.isfinite(value) and value > 0
 
 
+def _rates(cost):
+    return {key: cost[field] for key, field in (("input", "input"), ("output", "output"), ("cache", "cache_read"))
+            if _price(cost.get(field))}
+
+
+def _source(provider, model_id):
+    return f"https://github.com/anomalyco/models.dev/blob/dev/providers/{provider}/models/{model_id}.toml"
+
+
 def _snapshot(model, lab):
     modes = model.get("modalities") or {}
     if "text" not in modes.get("input", []) or modes.get("output") != ["text"]:
@@ -33,17 +42,47 @@ def _snapshot(model, lab):
     if model.get("provider") or (canonical and not canonical.startswith(lab + "/")):
         return None
     cost = model.get("cost") or {}
-    if not _price(cost.get("input")) or not _price(cost.get("output")):
+    prices = _rates(cost)
+    if "input" not in prices or "output" not in prices:
         return None
-    prices = {"input": cost["input"], "output": cost["output"]}
-    if _price(cost.get("cache_read")):
-        prices["cache"] = cost["cache_read"]
-    # Only compare base rates. Changes to the base context band or underlying
-    # model require a fresh baseline, not a price change.
-    tiers = [row["tier"] for row in cost.get("tiers", [])]
+    tiers = []
+    for row in cost.get("tiers") or []:
+        tier = row["tier"]
+        if tier.get("type") != "context" or not _price(tier.get("size")):
+            return None
+        tiers.append(dict(size=tier["size"], **_rates(row)))
     if not tiers and cost.get("context_over_200k"):
-        tiers = [{"type": "context", "size": 200000}]
-    return dict(model=canonical, tiers=tiers, prices=prices)
+        tiers = [dict(size=200000, **_rates(cost["context_over_200k"]))]
+    tiers.sort(key=lambda tier: tier["size"])
+    return dict(model=canonical, tiers=tiers, prices=prices, name=model.get("name"), status=model.get("status"))
+
+
+def _thresholds(snapshot):
+    # Old snapshots stored only context thresholds. Tier prices and metadata
+    # are for display and must not create or suppress a base-rate change.
+    return sorted(tier["size"] for tier in snapshot["tiers"])
+
+
+def current_rates(baseline, retirements, today):
+    dates = {(row["platform"], row["id"]): row["date"] for row in retirements if row.get("platform")}
+    rates = []
+    for key, snapshot in baseline.items():
+        provider, model_id = key.split("/", 1)
+        if provider not in PLATFORMS:
+            continue
+        lab, platform = PLATFORMS[provider]
+        retire_date = dates.get((platform, model_id))
+        if retire_date and retire_date < today.isoformat():
+            continue
+        tiers = [{k: v for k, v in t.items() if k != "type"} for t in snapshot["tiers"]]
+        row = dict(id=model_id, provider=provider, lab=lab, platform=platform, name=snapshot.get("name") or model_id,
+                   tiers=tiers, url=_source(provider, model_id), **snapshot["prices"])
+        if snapshot.get("status"):
+            row["status"] = snapshot["status"]
+        if retire_date:
+            row["retireDate"] = retire_date
+        rates.append(row)
+    return rates
 
 
 def catalog_prices(raw, previous, observed_at):
@@ -67,7 +106,7 @@ def catalog_prices(raw, previous, observed_at):
             key = provider + "/" + model_id
             baseline[key] = snapshot
             old = prior.get(key)
-            if not old or old["model"] != snapshot["model"] or old["tiers"] != snapshot["tiers"]:
+            if not old or old["model"] != snapshot["model"] or _thresholds(old) != _thresholds(snapshot):
                 continue
             # Cache coverage varies. Newly reported or missing rates are not zero.
             before, after = old["prices"].copy(), snapshot["prices"].copy()
@@ -77,7 +116,7 @@ def catalog_prices(raw, previous, observed_at):
             if before != after:
                 items.append(dict(id=model_id, name=model.get("name") or model_id, lab=lab, platform=platform,
                                   before=before, after=after, date=observed_day.isoformat(), observedAt=observed_at,
-                                  url=f"https://github.com/anomalyco/models.dev/blob/dev/providers/{provider}/models/{model_id}.toml"))
+                                  url=_source(provider, model_id)))
     if not baseline:
         raise ValueError("No comparable model prices in the catalog")
     return dict(baseline=baseline, items=items)

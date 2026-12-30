@@ -20,7 +20,7 @@ def build(destination, cache):
         json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
     )
     print(f'Published snapshot contains {len(data["events"])} events from {len(data["sources"])} sources')
-    print(f'Model data: {len(data["models"]["prices"])} price records, '
+    print(f'Model data: {len(data["models"]["rates"])} current rates, {len(data["models"]["prices"])} price records, '
           f'{len(data["models"]["sources"])} sources')
 
 

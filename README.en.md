@@ -7,7 +7,8 @@
 <p align="center">
   <a href="https://bufan1024.github.io/model-radar/?lang=en"><strong>Open dashboard</strong></a> ·
   <a href="https://bufan1024.github.io/model-radar/?lang=en#models">Models</a> ·
-  <a href="https://bufan1024.github.io/model-radar/?lang=en#prices">Pricing</a> ·
+  <a href="https://bufan1024.github.io/model-radar/?lang=en#compare">Compare prices</a> ·
+  <a href="https://bufan1024.github.io/model-radar/?lang=en#prices">Price changes</a> ·
   <a href="https://bufan1024.github.io/model-radar/?lang=en#calendar">Calendar</a> ·
   <a href="https://bufan1024.github.io/model-radar/?lang=en#sources">Sources</a> ·
   <a href="https://github.com/bufan1024/model-radar/actions/workflows/pages.yml">Sync history</a>
@@ -43,12 +44,15 @@ Search [Model updates](https://bufan1024.github.io/model-radar/?lang=en#models) 
 
 Model updates keep the source's calendar date and stay separate from quota reset counts. See the [catalog license](static/vendor/models.dev-LICENSE.txt) and [developer icon credits](static/icons/labs/NOTICE.txt).
 
-## Track API pricing
+## Compare model prices and track changes
 
-[Pricing](https://bufan1024.github.io/model-radar/?lang=en#prices) compares USD rates per million tokens for input, output, and cache reads when available. Select **Details** for the source and calendar entry, or **Share** for a side-by-side price card.
+[Compare prices](https://bufan1024.github.io/model-radar/?lang=en#compare) shows base text rates in USD per million tokens across nine API platforms. Search by model name or API ID, pick models across platforms, and choose **Compare selected**. Sort by input, output, or cache read price. Open a row for context tiers, scheduled shutdowns, and the source. A dash means the rate is unavailable. Discounts and credits can change your bill.
+
+[Price changes](https://bufan1024.github.io/model-radar/?lang=en#prices) shows before and after rates. Select **Details** for the source and calendar entry, or **Share** for a side-by-side price card.
 
 - [Google Cloud](https://cloud.google.com/model-garden/pricing?hl=en) lists global standard rates for Gemini 3.8 Flash and Gemini 3.7 Flash. The 50% promotion credits eligible net spend. Standard pricing resumes **January 1, 2027**. Google gives a date only. The countdown uses **16:00 Beijing time (08:00 UTC) as an estimate** and converts it to your selected time zone. Both models share one calendar entry.
-- [Models.dev](https://models.dev/api.json) supplies base text rates across nine API platforms. The first fetch establishes a baseline. Subsequent fetches compare matching IDs on the same platform and tier. A catalog change records when the dashboard first detected it. This can differ from when the provider started billing the new rate.
+- Each sync reads [Models.dev](https://models.dev/api.json) and automatically lists new eligible text models. Their initial rates establish a baseline. A change in base rates generates an update when the platform, API ID, underlying model, and context thresholds match. Changes limited to long-context tiers appear in the details. Detection can lag behind actual billing changes.
+- New models on supported platforms need no manual entry. Add new platforms in [catalog_prices.py](catalog_prices.py). Scheduled changes and promotions need a separate announcement source, such as the [Google Cloud pricing parser](google_prices.py).
 - The dashboard retains changes for 180 days. Failed fetches reuse the last successful data and display a warning. The repository includes a [verified Google pricing snapshot](data/vertex-prices.json) for the initial fetch if Google is unavailable. Clearing the Actions cache resets the catalog baseline.
 
 ## Browse by date and share an update
